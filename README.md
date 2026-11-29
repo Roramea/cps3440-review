@@ -13,4 +13,4 @@
 
 ## 说明
 
-个人复习用途，不包含课程原始讲义、试卷或视频；题目与讲解为自行整理。
+Course: CPS3440 Analysis of Algorithms, WKU. Instructor: Prof. Changjiang Zhang.`r`n`r`n个人复习用途，不包含课程原始讲义、试卷或视频；题目与讲解为自行整理。
