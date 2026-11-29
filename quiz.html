@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CPS3440 强化小测 · 12 题</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#17222e; --line:#243343; --ink:#e8eef5; --dim:#93a4b5;
+    --accent:#3ea6ff; --ok:#39c07f; --warn:#f2b14a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%;}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 14px 96px}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(#0f1720,#0f1720f2);
+    padding:10px 0 12px;border-bottom:1px solid var(--line);}
+  h1{font-size:19px;margin:0 0 4px;font-weight:650}
+  .sub{color:var(--dim);font-size:13px}
+  .bar{height:6px;background:#1d2a37;border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .num{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.5px}
+  .stem{margin:6px 0 12px;font-size:16.5px}
+  .en{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+  .opts{display:grid;gap:8px}
+  label.opt{display:flex;gap:10px;align-items:flex-start;background:#1d2a37;border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;cursor:pointer}
+  label.opt:active{transform:scale(.995)}
+  label.opt input{margin:3px 0 0;accent-color:var(--accent);flex:0 0 auto}
+  label.opt.sel{border-color:var(--accent);background:#1b3049}
+  input.txt{width:100%;margin-top:10px;background:#0d1620;border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:12px;font-size:16px;font-family:ui-monospace,Consolas,monospace}
+  input.txt:focus{outline:2px solid #2a5b86;border-color:var(--accent)}
+  .hint{color:var(--dim);font-size:12.5px;margin-top:8px}
+  figure{margin:10px 0 4px;background:#0d1620;border:1px solid var(--line);border-radius:12px;padding:6px}
+  svg{width:100%;height:auto;display:block}
+  .q.done{border-color:#2b4a63}
+  .foot{position:fixed;left:0;right:0;bottom:0;background:#0f1720f2;border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .foot .inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  button{flex:1;background:var(--accent);color:#04203a;border:0;border-radius:12px;padding:15px;
+    font-size:17px;font-weight:700}
+  button:disabled{background:#2a3a4a;color:#7f93a6}
+  .count{color:var(--dim);font-size:13px;white-space:nowrap}
+  .done-box{background:var(--card);border:1px solid #2b4a63;border-radius:14px;padding:22px;margin:26px 0}
+  .done-box b{color:var(--ok)}
+  code{background:#0d1620;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>CPS3440 强化小测</h1>
+    <div class="sub">12 题 · 每题 5 分 · 满分 60 · 建议 40 分钟 · 闭卷 · <a href="index.html" style="color:#3ea6ff">← 复习台</a></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="meta"><span id="prog">已答 0 / 12</span><span id="clock">40:00</span></div>
+  </header>
+
+  <div id="quiz">
+
+    <div class="q" data-q="q1">
+      <div class="num">第 1 题 · 读图</div>
+      <div class="stem">下面这张图一共有几条边？
+        <span class="en">How many edges does the graph have?</span></div>
+      <figure>
+        <svg viewBox="0 0 300 190" role="img" aria-label="无向图">
+          <g stroke="#5b7793" stroke-width="2">
+            <line x1="30" y1="60" x2="95" y2="25"/>
+            <line x1="30" y1="60" x2="95" y2="105"/>
+            <line x1="95" y1="25" x2="160" y2="55"/>
+            <line x1="95" y1="105" x2="160" y2="55"/>
+            <line x1="95" y1="105" x2="160" y2="130"/>
+            <line x1="160" y1="55" x2="225" y2="85"/>
+            <line x1="160" y1="130" x2="225" y2="85"/>
+            <line x1="225" y1="85" x2="275" y2="150"/>
+          </g>
+          <g fill="#1b3049" stroke="#3ea6ff" stroke-width="2">
+            <circle cx="30" cy="60" r="13"/><circle cx="95" cy="25" r="13"/>
+            <circle cx="95" cy="105" r="13"/><circle cx="160" cy="55" r="13"/>
+            <circle cx="160" cy="130" r="13"/><circle cx="225" cy="85" r="13"/>
+            <circle cx="275" cy="150" r="13"/>
+          </g>
+          <g fill="#e8eef5" font-size="12" text-anchor="middle" font-family="monospace">
+            <text x="30" y="64">1</text><text x="95" y="29">2</text><text x="95" y="109">3</text>
+            <text x="160" y="59">4</text><text x="160" y="134">5</text><text x="225" y="89">6</text>
+            <text x="275" y="154">7</text>
+          </g>
+        </svg>
+      </figure>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q1" value="7"><span>7 条</span></label>
+        <label class="opt"><input type="radio" name="q1" value="8"><span>8 条</span></label>
+        <label class="opt"><input type="radio" name="q1" value="9"><span>9 条</span></label>
+        <label class="opt"><input type="radio" name="q1" value="10"><span>10 条</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q2">
+      <div class="num">第 2 题 · 读图</div>
+      <div class="stem">同一张图，顶点 6 的度（degree，连着几条边）是多少？
+        <span class="en">What is the degree of vertex 6?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q2" value="2"><span>2</span></label>
+        <label class="opt"><input type="radio" name="q2" value="3"><span>3</span></label>
+        <label class="opt"><input type="radio" name="q2" value="4"><span>4</span></label>
+        <label class="opt"><input type="radio" name="q2" value="5"><span>5</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q3">
+      <div class="num">第 3 题 · 前缀函数</div>
+      <div class="stem">求模式串 <code>ababaab</code> 的前缀函数 π，按 i=0…6 依次写出。
+        <span class="en">Compute the prefix function π for P = ababaab.</span></div>
+      <input class="txt" name="q3" placeholder="例如：0,0,1,2,3,1,2" autocomplete="off">
+      <div class="hint">用逗号分隔七个数字，下标从 0 开始。</div>
+    </div>
+
+    <div class="q" data-q="q4">
+      <div class="num">第 4 题 · KMP</div>
+      <div class="stem">KMP 里发生失配（P[j] ≠ T[i] 且 j &gt; 0）时，j 应该更新成什么？
+        <span class="en">On a mismatch, what does j become?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q4" value="π[j-1]"><span>π[j−1]</span></label>
+        <label class="opt"><input type="radio" name="q4" value="j-1"><span>j−1</span></label>
+        <label class="opt"><input type="radio" name="q4" value="0"><span>0（从头再来）</span></label>
+        <label class="opt"><input type="radio" name="q4" value="π[j]"><span>π[j]</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q5">
+      <div class="num">第 5 题 · Prim</div>
+      <div class="stem">带权无向图：1–2 权 4，1–3 权 1，2–3 权 2，2–4 权 5，3–4 权 8，4–5 权 3。从顶点 1 出发跑 Prim，<b>第二个</b>加入生成树的顶点是哪个？
+        <span class="en">Run Prim from vertex 1; which vertex joins the tree second?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q5" value="2"><span>2</span></label>
+        <label class="opt"><input type="radio" name="q5" value="3"><span>3</span></label>
+        <label class="opt"><input type="radio" name="q5" value="4"><span>4</span></label>
+        <label class="opt"><input type="radio" name="q5" value="5"><span>5</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q6">
+      <div class="num">第 6 题 · Dijkstra</div>
+      <div class="stem">Dijkstra 算法在哪种情况下会给出错误的最短路？
+        <span class="en">When does Dijkstra fail?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q6" value="有负权边"><span>图里有负权边</span></label>
+        <label class="opt"><input type="radio" name="q6" value="有环"><span>图里有环</span></label>
+        <label class="opt"><input type="radio" name="q6" value="图很稠密"><span>图很稠密</span></label>
+        <label class="opt"><input type="radio" name="q6" value="图不连通"><span>图不连通</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q7">
+      <div class="num">第 7 题 · Floyd</div>
+      <div class="stem">Floyd–Warshall 的三重循环里，中间顶点 k 必须放在哪一层？
+        <span class="en">Where must the k loop be?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q7" value="最外层"><span>最外层</span></label>
+        <label class="opt"><input type="radio" name="q7" value="中间层"><span>中间层</span></label>
+        <label class="opt"><input type="radio" name="q7" value="最内层"><span>最内层</span></label>
+        <label class="opt"><input type="radio" name="q7" value="任意"><span>放哪层都行</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q8">
+      <div class="num">第 8 题 · BFS</div>
+      <div class="stem">还是第 1 题那张图。从 1 出发跑 BFS，到 7 的最短路径经过几条边？
+        <span class="en">Number of edges on the shortest 1→7 path.</span></div>
+      <input class="txt" name="q8" placeholder="填数字" inputmode="numeric" autocomplete="off">
+    </div>
+
+    <div class="q" data-q="q9">
+      <div class="num">第 9 题 · 拓扑排序</div>
+      <div class="stem">DAG：1→2，1→3，2→4，3→4，4→5。下面哪个是合法拓扑序？
+        <span class="en">Which is a valid topological order?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q9" value="1,3,2,4,5"><span>1, 3, 2, 4, 5</span></label>
+        <label class="opt"><input type="radio" name="q9" value="2,1,3,4,5"><span>2, 1, 3, 4, 5</span></label>
+        <label class="opt"><input type="radio" name="q9" value="1,2,4,3,5"><span>1, 2, 4, 3, 5</span></label>
+        <label class="opt"><input type="radio" name="q9" value="1,3,4,2,5"><span>1, 3, 4, 2, 5</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q10">
+      <div class="num">第 10 题 · 字符串</div>
+      <div class="stem">朴素字符串匹配（逐个起点逐字符比）的最坏时间复杂度是？
+        <span class="en">Worst-case time of naive string matching.</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q10" value="O(n+m)"><span>O(n+m)</span></label>
+        <label class="opt"><input type="radio" name="q10" value="O(nm)"><span>O(nm)</span></label>
+        <label class="opt"><input type="radio" name="q10" value="O(n log m)"><span>O(n log m)</span></label>
+        <label class="opt"><input type="radio" name="q10" value="O(m^2)"><span>O(m²)</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="q11">
+      <div class="num">第 11 题 · 最短路</div>
+      <div class="stem">一个 6 个顶点的图跑 Bellman–Ford，需要做几轮松弛（不含最后检测负环那一轮）？
+        <span class="en">How many relaxation rounds for V = 6?</span></div>
+      <input class="txt" name="q11" placeholder="填数字" inputmode="numeric" autocomplete="off">
+    </div>
+
+    <div class="q" data-q="q12">
+      <div class="num">第 12 题 · 贪心</div>
+      <div class="stem">活动选择问题里，为什么按「结束时间最早」排序？
+        <span class="en">Why sort activities by earliest finish time?</span></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q12" value="给后面留最多时间"><span>这样给后面的活动留下最多时间</span></label>
+        <label class="opt"><input type="radio" name="q12" value="开始最早"><span>开始时间最早的活动一定最优</span></label>
+        <label class="opt"><input type="radio" name="q12" value="持续最短"><span>持续时间最短的活动一定最优</span></label>
+        <label class="opt"><input type="radio" name="q12" value="权重最大"><span>权重最大的优先</span></label>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="done" class="done-box" style="display:none">
+    <b>已交卷</b>
+    <p id="doneText"></p>
+    <div id="resDetail" style="margin:10px 0 4px"></div>
+    <button id="copyBtn" type="button" style="margin-top:6px;padding:8px 14px;border-radius:9px;border:1px solid #2a4a63;background:#1b3049;color:#cfe6ff;font-size:14px">复制成绩发群里</button>
+    <p class="hint">判分在本地完成，不联网也能用。</p>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="inner">
+    <span class="count" id="cnt">0/12</span>
+    <button id="btn" disabled>交卷</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOTAL = 12, LIMIT = 40*60;
+  var start = Date.now(), timer = null, sent = false;
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.q'));
+  var bar = document.getElementById('bar'),
+      prog = document.getElementById('prog'),
+      cnt = document.getElementById('cnt'),
+      clock = document.getElementById('clock'),
+      btn = document.getElementById('btn');
+
+  function answered(q){
+    var r = q.querySelector('input[type=radio]:checked');
+    var t = q.querySelector('input.txt');
+    if (r) return true;
+    if (t) return t.value.trim().length > 0;
+    return false;
+  }
+  function refresh(){
+    var n = 0;
+    qs.forEach(function(q){
+      var ok = answered(q);
+      if (ok) n++;
+      q.classList.toggle('done', ok);
+    });
+    bar.style.width = (n/TOTAL*100) + '%';
+    prog.textContent = '已答 ' + n + ' / ' + TOTAL;
+    cnt.textContent = n + '/' + TOTAL;
+    btn.disabled = n < TOTAL;
+  }
+  document.addEventListener('input', refresh);
+  document.addEventListener('change', function(e){
+    var lab = e.target.closest('label.opt');
+    if (lab){
+      var name = e.target.name;
+      document.querySelectorAll('label.opt').forEach(function(l){
+        var i = l.querySelector('input');
+        if (i && i.name === name) l.classList.toggle('sel', i.checked);
+      });
+    }
+    refresh();
+  });
+
+  function tick(){
+    var left = LIMIT - Math.floor((Date.now()-start)/1000);
+    if (left <= 0){ clock.textContent = '00:00'; submit(true); return; }
+    var m = Math.floor(left/60), s = left%60;
+    clock.textContent = (m<10?'0':'')+m + ':' + (s<10?'0':'')+s;
+  }
+  timer = setInterval(tick, 1000); tick();
+
+  function collect(){
+    var out = {};
+    qs.forEach(function(q){
+      var id = q.getAttribute('data-q');
+      var r = q.querySelector('input[type=radio]:checked');
+      var t = q.querySelector('input.txt');
+      out[id] = r ? r.value : (t ? t.value.trim() : '');
+    });
+    return out;
+  }
+
+  var KEY = {q1:"3d0cb547",q2:"360caa42",q3:"06167092",q4:"475cb2f5",q5:"360caa42",q6:"3ceacfad",q7:"b348f04b",q8:"310ca263",q9:"449854d4",q10:"c2272687",q11:"300ca0d0",q12:"8f93e90f"}, TOPIC = {q1:"读图·数边",q2:"读图·度数",q3:"KMP·前缀函数",q4:"KMP·失配跳转",q5:"Prim·选点",q6:"Dijkstra·前提",q7:"Floyd·循环顺序",q8:"BFS·最短边数",q9:"拓扑排序·合法性",q10:"朴素匹配·复杂度",q11:"Bellman-Ford·轮数",q12:"贪心·正确性理由"};
+  function nrm(v){
+    var t = String(v == null ? '' : v).trim().toLowerCase();
+    t = t.replace(/，/g, ',').replace(/ /g, '').replace(/；/g, ',');
+    return t.replace(/[\[\]()]/g, '');
+  }
+  function fnv1a(str){
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function gradeLocal(ans, elapsed, n){
+    var score = 0, rows = [], ids = Object.keys(KEY);
+    ids.forEach(function(q){
+      var ok = fnv1a(nrm(ans[q] || '')) === KEY[q];
+      if (ok) score += 5;
+      rows.push('<div style="font-size:13.5px;padding:4px 0;border-bottom:1px solid #1f2c3a">' +
+        (ok ? '<span style="color:#39c07f">✓</span> ' : '<span style="color:#f2b14a">✗</span> ') +
+        q + ' · ' + TOPIC[q] + (ok ? '' : '　<b style="color:#f2b14a">要回看</b>') + '</div>');
+    });
+    var mm = Math.floor(elapsed / 60), ss = elapsed % 60;
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+    document.getElementById('doneText').innerHTML = '<b style="font-size:26px">' + score + ' / 60</b>' +
+      '<div style="color:#93a4b5;font-size:13px">用时 ' + mm + ' 分 ' + ss + ' 秒 · 已答 ' + n + ' 题</div>';
+    document.getElementById('resDetail').innerHTML = rows.join('');
+    btn.textContent = '已交卷';
+    try {
+      var wrong = ids.filter(function(q){ return fnv1a(nrm(ans[q] || '')) !== KEY[q]; })
+                     .map(function(q){ return TOPIC[q]; });
+      localStorage.setItem('cps-quiz-last', JSON.stringify({
+        score: score, total: 60, at: new Date().toLocaleString(),
+        elapsed: elapsed, wrong: wrong
+      }));
+    } catch (e) {}
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  function showDone(elapsed, n, receipt){
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+    var mm = Math.floor(elapsed / 60), ss = elapsed % 60;
+    document.getElementById('doneText').textContent =
+      '用时 ' + mm + ' 分 ' + ss + ' 秒，已答 ' + n + ' 题，回执 ' + receipt + '。';
+    btn.textContent = '已交卷';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function submit(auto){
+    if (sent) return;
+    var ans = collect();
+    var n = qs.filter(answered).length;
+    if (!auto && n < TOTAL){
+      if (!confirm('还有 ' + (TOTAL-n) + ' 题没答，确定交卷？')) return;
+    }
+    sent = true; clearInterval(timer);
+    btn.disabled = true; btn.textContent = '提交中…';
+    var elapsed = Math.floor((Date.now()-start)/1000);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 2500);
+    fetch('/api/submit', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({answers: ans, elapsed: elapsed}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){ clearTimeout(to); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(d){ showDone(elapsed, n, d.receipt || '—'); })
+      .catch(function(){ clearTimeout(to); gradeLocal(ans, elapsed, n); });
+  }
+  btn.addEventListener('click', function(){ submit(false); });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var t = document.getElementById('doneText').innerText + '\n' + document.getElementById('resDetail').innerText;
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    this.textContent = '已复制';
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

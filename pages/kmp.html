@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CPS3440 KMP</title>
+<style>
+body{margin:0;background:#f4f6fb;font-family:"Microsoft YaHei",Segoe UI,sans-serif;color:#1f2430}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}header h1{margin:0 0 6px;font-size:20px}header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 20px 40px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:12px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:16px;margin:0 0 8px;color:#1d2b4f}
+.card p,.card li{font-size:13.5px;line-height:1.8}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #dbe3f2;padding:7px 9px;font-size:13px;text-align:center}th{background:#eef3fb}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+.letters{display:flex;gap:6px;margin:18px 0 10px;flex-wrap:wrap}
+.lb{width:38px;height:38px;border:1px solid #cfd8ea;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:Consolas;font-size:17px;background:#fff;position:relative}
+.lb.i{border-color:#d32f2f;background:#ffecec}.lb.j{border-color:#1565c0;background:#e8f1ff}
+.lb .idx{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;color:#888}
+.log{background:#0f172a;color:#d6e2ff;border-radius:9px;padding:10px 12px;font-family:Consolas,monospace;font-size:13px;min-height:54px;margin-top:8px;white-space:pre-wrap}
+.btns{display:flex;gap:8px;margin-top:8px;align-items:center}.btns button{border:0;border-radius:8px;padding:8px 14px;background:#2f6fed;color:#fff;cursor:pointer;font-size:13px}.btns button.ghost{background:#e8eefc;color:#2f6fed}.btns button:disabled{opacity:.45}.cnt{color:#666;font-size:12.5px;margin-left:6px}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}.nav a{color:#2f5fd0;text-decoration:none}
+.note{background:#fff8e8;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13px}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/concepts.html">词典</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS Q1</a><a href="../pages/dfs2.html">DFS Q1+Q2</a><a href="../pages/edges.html">数边 / 边的类型</a></div>
+<header><h1>KMP：π 数组 + 匹配</h1><p>π[i] = P[0..i] 的最长“相等真前缀 = 真后缀”长度。先看动画，再看匹配表。</p></header>
+<div class="wrap">
+<div class="card"><h2>1. 一句话</h2>
+<p>朴素匹配失配时，文本指针要回头；KMP 用 π 数组把模式指针往回跳，<b>文本指针永不回头</b>，所以 O(n+m)。</p>
+<p>π[i] 是“P 的前 i+1 个字符里，最长的、既是真前缀又是真后缀的长度”。真前缀/真后缀 = 不含整个串本身。</p></div>
+
+<div class="card"><h2>2. π 动画：P = <code>ababaca</code></h2>
+<div class="letters" id="letters"></div>
+<table><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td>π[i]</td><td id='ki0'></td><td id='ki1'></td><td id='ki2'></td><td id='ki3'></td><td id='ki4'></td><td id='ki5'></td><td id='ki6'></td></tr></table>
+<div class="log" id="klog"></div>
+<div class="btns"><button id="knext">下一步</button><button class="ghost" id="kprev">上一步</button><button class="ghost" id="kreset">重置</button><span class="cnt" id="kcnt"></span></div>
+<p class="note">动画里红色框是 i（当前字符），蓝色框是 j（当前匹配到的最长前缀长度）。失配时先回退 j=π[j−1]，再比较。</p>
+</div>
+
+<div class="card"><h2>3. 匹配例子：T = <code>ababab</code>，P = <code>abab</code></h2>
+<p>π = [0, 0, 1, 2]（a→0，ab→0，aba→1，abab→2）。</p>
+<table><tr><th>i</th><th>T[i]</th><th>j（比较前）</th><th>比较</th><th>动作</th></tr>
+<tr><td>0</td><td>a</td><td>0</td><td>a = a</td><td>j=1</td></tr>
+<tr><td>1</td><td>b</td><td>1</td><td>b = b</td><td>j=2</td></tr>
+<tr><td>2</td><td>a</td><td>2</td><td>a = a</td><td>j=3</td></tr>
+<tr><td>3</td><td>b</td><td>3</td><td>b = b</td><td>j=4 = m → <b>匹配在 0</b>；j=π[3]=2</td></tr>
+<tr><td>4</td><td>a</td><td>2</td><td>a = a</td><td>j=3</td></tr>
+<tr><td>5</td><td>b</td><td>3</td><td>b = b</td><td>j=4 = m → <b>匹配在 2</b>；j=π[3]=2</td></tr></table>
+<p>结果：在位置 0 和 2 各出现一次。</p></div>
+
+<div class="card"><h2>4. 复杂度与易错</h2><ul>
+<li>预处理 π：O(m)；匹配：O(n)；总共 <b>O(n+m)</b>。</li>
+<li>朴素匹配最坏 O(nm)；Rabin-Karp 平均 O(n+m)、最坏 O(nm)。</li>
+<li>π[i] 是“真”前缀/后缀，不能等于整个串；π[0] 永远是 0。</li>
+<li>失配时回退的是 j（模式指针），不是 i（文本指针）。</li>
+</ul></div>
+</div>
+<script>
+const P = "ababaca";
+const FR = [{"i": 0, "j": 0, "pi": [0, 0, 0, 0, 0, 0, 0], "log": "初始化：π[0]=0，j=0。i 从 1 开始。"}, {"i": 1, "j": 0, "pi": [0, 0, 0, 0, 0, 0, 0], "log": "i=1（b）与 P[0]（a）不匹配，且 j=0 → π[1]=0"}, {"i": 2, "j": 1, "pi": [0, 0, 1, 0, 0, 0, 0], "log": "i=2（a）与 P[0]（a）匹配 → j=1，π[2]=1"}, {"i": 3, "j": 2, "pi": [0, 0, 1, 2, 0, 0, 0], "log": "i=3（b）与 P[1]（b）匹配 → j=2，π[3]=2"}, {"i": 4, "j": 3, "pi": [0, 0, 1, 2, 3, 0, 0], "log": "i=4（a）与 P[2]（a）匹配 → j=3，π[4]=3"}, {"i": 5, "j": 1, "pi": [0, 0, 1, 2, 3, 0, 0], "log": "i=5（c）与 P[3]（b）不匹配 → 回退 j=π[2]=1"}, {"i": 5, "j": 0, "pi": [0, 0, 1, 2, 3, 0, 0], "log": "i=5（c）与 P[1]（b）不匹配 → 回退 j=π[0]=0"}, {"i": 5, "j": 0, "pi": [0, 0, 1, 2, 3, 0, 0], "log": "i=5（c）与 P[0]（a）不匹配，且 j=0 → π[5]=0"}, {"i": 6, "j": 1, "pi": [0, 0, 1, 2, 3, 0, 1], "log": "i=6（a）与 P[0]（a）匹配 → j=1，π[6]=1"}];
+const IDXS = [0, 1, 2, 3, 4, 5, 6];
+let ki=0;
+const letters=document.getElementById('letters');
+P.split('').forEach((ch,n)=>{ const d=document.createElement('div'); d.className='lb'; d.id='lb'+n; d.innerHTML='<span class="idx">'+n+'</span>'+ch; letters.appendChild(d); });
+function kRender(k){
+  const f=FR[k];
+  P.split('').forEach((ch,n)=>{ document.getElementById('lb'+n).className='lb'+(n===f.i?' i':'')+(n===f.j?' j':''); });
+  IDXS.forEach(n=>{ const el=document.getElementById('ki'+n); if(el) el.textContent=(n<=f.i?f.pi[n]:''); });
+  document.getElementById('klog').textContent=f.log;
+  document.getElementById('kprev').disabled=k<=0; document.getElementById('knext').disabled=k>=FR.length-1;
+  document.getElementById('kcnt').textContent=(k+1)+' / '+FR.length;
+}
+document.getElementById('knext').onclick=()=>{ if(ki<FR.length-1){ki++;kRender(ki);} };
+document.getElementById('kprev').onclick=()=>{ if(ki>0){ki--;kRender(ki);} };
+document.getElementById('kreset').onclick=()=>{ ki=0; kRender(0); };
+kRender(0);
+</script>
+</body></html>
+

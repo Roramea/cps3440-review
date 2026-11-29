@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 MCQ Bank (EN)</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#243343;--ink:#e8eef5;--dim:#93a4b5;--accent:#3ea6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:840px;margin:0 auto;padding:14px 12px 100px}
+header{position:sticky;top:0;z-index:9;background:#0f1720f2;padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}.sub{color:var(--dim);font-size:12.8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chip{background:#1d2a37;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#cfe6ff}
+button{background:var(--accent);color:#04203a;border:0;border-radius:9px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.ghost{background:#243343;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.q h2{font-size:15px;margin:0 0 8px;color:#cfe6ff}
+label.opt{display:flex;gap:8px;background:#1d2a37;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:14px}
+label.opt.sel{border-color:var(--accent)}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.rc{background:#131e28;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.8px}
+.rc.bad{border-color:#5a3a1f;background:#1e1a14}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0f1720ee;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:center}
+.foot .count{color:var(--dim);font-size:13px}
+.hint{color:var(--dim);font-size:12.8px}
+.tbl{width:100%;border-collapse:collapse;margin-top:6px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px;font-size:12.8px;text-align:center}
+.tbl th{background:#1d2a37;color:#cfe6ff}
+.zh{display:none;color:#93a4b5;font-size:12.8px;margin-top:4px}
+body.showzh .zh{display:block}
+</style></head><body>
+<div class="wrap">
+<header>
+  <h1>MCQ Bank · English · 20 per set</h1>
+  <div class="sub">Graphs, MST, shortest paths, strings, complexity. Chinese hints are hidden by default.</div>
+  <div class="row">
+    <span class="chip" id="roundTag">Set 1</span>
+    <span class="chip" id="bestTag">Best —</span>
+    <button class="ghost" id="newBtn">New set</button>
+    <button class="ghost" id="wrongBtn">Wrong ones (cumulative)</button>
+    <button class="ghost" id="zhBtn">中文：关</button>
+  </div>
+</header>
+
+<div id="quiz"></div>
+<div class="res" id="done" style="display:none"><b>Result</b><p id="doneText"></p><div id="resDetail"></div></div>
+
+<div class="q">
+  <h2>History (this browser)</h2>
+  <div id="histBox" class="hint">No records yet.</div>
+  <div class="row"><button class="ghost" id="clearBtn">Clear</button></div>
+</div>
+</div>
+<div class="foot"><span class="count" id="cnt">0 / 20</span><button id="btn">Submit</button></div>
+
+<script>
+var BANK=[
+/* traversal */
+{s:"What does d(v) mean in BFS?",o:["The number of edges from the source to v","The degree of v","The finish time of v","Twice the layer number"],a:0,t:"Traversal",e:"BFS expands level by level, so d is the layer = number of edges.",zh:"BFS 的 d 是从起点到 v 的边数。"},
+{s:"Time complexity of BFS/DFS with adjacency lists?",o:["O(V+E)","O(VE)","O(E log V)","O(V^2)"],a:0,t:"Traversal",e:"Each vertex and edge is processed a constant number of times.",zh:"邻接表下每点每边各处理常数次。"},
+{s:"Which edge types can appear in an undirected DFS?",o:["Tree edges and back edges","Tree edges and forward edges","Forward edges and cross edges","All four types"],a:0,t:"Traversal",e:"Any non-tree edge in an undirected graph points to an ancestor.",zh:"无向图非树边都指向祖先。"},
+{s:"In a directed DFS, a non-tree edge to an ancestor is called?",o:["Back edge","Forward edge","Cross edge","Tree edge"],a:0,t:"Traversal",e:"Back edge points to an ancestor.",zh:"指向祖先的是回边。"},
+{s:"In a directed DFS, a non-tree edge to a descendant is called?",o:["Forward edge","Back edge","Cross edge","Tree edge"],a:0,t:"Traversal",e:"Forward edge points to a descendant.",zh:"指向后代的是前向边。"},
+{s:"How many edges does a BFS tree of a connected undirected graph have?",o:["V-1","E","V","E-V+1"],a:0,t:"Traversal",e:"A spanning tree always has V-1 edges.",zh:"生成树总是 V-1 条边。"},
+{s:"What does f(v) mean in DFS?",o:["The time we leave v after all neighbours are done","The discovery time of v","The degree of v","The layer of v"],a:0,t:"Traversal",e:"d is entry, f is exit.",zh:"f 是离开时间。"},
+{s:"What is the range of DFS timestamps?",o:["1 to 2V","1 to V","0 to V","1 to E"],a:0,t:"Traversal",e:"Each vertex is entered once and left once.",zh:"每点进入+离开各一次，共 2V 个时刻。"},
+{s:"Which data structure does BFS use?",o:["Queue (FIFO)","Stack (LIFO)","Priority queue","Disjoint set"],a:0,t:"Traversal",e:"BFS queue, DFS stack.",zh:"BFS 用队列，DFS 用栈。"},
+{s:"Do BFS d and DFS d always agree?",o:["No: BFS d is a layer, DFS d is a timestamp","Yes, always","BFS d is always larger","Only on trees"],a:0,t:"Traversal",e:"They mean different things.",zh:"两者含义不同。"},
+{s:"If u is an ancestor of v in a DFS forest, then...",o:["d(u) < d(v) and f(v) < f(u)","d(u) > d(v)","f(u) < f(v)","Nothing can be said"],a:0,t:"Traversal",e:"Intervals are strictly nested.",zh:"区间严格嵌套：d(u)<d(v)<f(v)<f(u)。"},
+{s:"A cross edge in a directed DFS points to...",o:["A visited vertex that is neither ancestor nor descendant","An ancestor","A descendant","An unvisited vertex"],a:0,t:"Traversal",e:"It connects two different DFS subtrees.",zh:"交叉边连接两棵不同的 DFS 子树。"},
+/* topo */
+{s:"A topological order exists if and only if the graph is...",o:["A DAG","Connected","Non-negative weighted","With all in-degrees <= 1"],a:0,t:"Topo",e:"A cycle makes a topological order impossible.",zh:"有环则不存在拓扑序。"},
+{s:"Sorting by DFS finish time reads vertices in which order?",o:["Decreasing f","Increasing f","Decreasing d","Increasing d"],a:0,t:"Topo",e:"The vertex with the largest f is a source.",zh:"f 从大到小。"},
+{s:"What does Kahn's algorithm enqueue at each step?",o:["Vertices with in-degree 0","Vertices with out-degree 0","The lightest vertex","The highest-degree vertex"],a:0,t:"Topo",e:"Remove a source and decrement its neighbours.",zh:"入度为 0 的点入队。"},
+{s:"After Kahn's algorithm, fewer than V vertices were output. This means...",o:["The graph has a cycle","The graph is disconnected","There is a negative weight","There are parallel edges"],a:0,t:"Topo",e:"Vertices on a cycle never reach in-degree 0.",zh:"环上的点入度永远不为 0。"},
+{s:"A DAG has a unique topological order iff...",o:["It has a directed path through all vertices","It is a tree","All weights are equal","Every in-degree is 1"],a:0,t:"Topo",e:"Otherwise two vertices can always be swapped.",zh:"否则总有两个点可以交换。"},
+/* MST */
+{s:"Prim's algorithm is correct because of...",o:["The cut property","The triangle inequality","The handshaking lemma","The pigeonhole principle"],a:0,t:"MST",e:"The lightest edge across a cut belongs to some MST.",zh:"割性质。"},
+{s:"Kruskal uses which structure to detect cycles?",o:["Disjoint-set (union-find)","Priority queue","Stack","Adjacency matrix"],a:0,t:"MST",e:"FIND-SET tells whether the two endpoints are already connected.",zh:"并查集判环。"},
+{s:"Complexity of Kruskal?",o:["O(E log E)","O(V+E)","O(V^2)","O(E log V) is impossible"],a:0,t:"MST",e:"Sorting the edges dominates.",zh:"排序主导。"},
+{s:"Prim with a binary heap runs in...",o:["O(E log V)","O(V+E)","O(V^3)","O(E log E)"],a:0,t:"MST",e:"One decrease-key per edge.",zh:"每边一次 decrease-key。"},
+{s:"Prim with a Fibonacci heap runs in...",o:["O(E + V log V)","O(E log V)","O(V^2)","O(V^3)"],a:0,t:"MST",e:"decrease-key is O(1) amortised.",zh:"摊还 O(1)。"},
+{s:"Prim with an adjacency matrix (no heap) runs in...",o:["O(V^2)","O(E log V)","O(E+V)","O(V^3)"],a:0,t:"MST",e:"V rounds, each scanning V.",zh:"每轮扫一遍找最小。"},
+{s:"If all edge weights are distinct, the MST is...",o:["Unique","Still possibly multiple","Nonexistent","Determined by degrees"],a:0,t:"MST",e:"Distinct weights force a unique MST.",zh:"权值互异则 MST 唯一。"},
+{s:"Do Kruskal and Prim always produce the same total weight?",o:["Yes, always","No, they can differ","Kruskal is always smaller","Prim is always smaller"],a:0,t:"MST",e:"All MSTs share the minimum total weight; the trees may differ.",zh:"总权重相同；等权时树可能不同。"},
+{s:"The lightest edge across a cut belongs to...",o:["Some minimum spanning tree","Every spanning tree","No MST in general","Only the unique MST"],a:0,t:"MST",e:"That is the cut property.",zh:"一定属于某棵 MST。"},
+/* shortest paths */
+{s:"Dijkstra requires edge weights to be...",o:["Non-negative","Distinct","Integers","Undirected"],a:0,t:"Shortest",e:"Negative weights break the settled-set argument.",zh:"非负。"},
+{s:"How many relaxation rounds does Bellman-Ford need (V vertices)?",o:["V-1","V","V+1","E-1"],a:0,t:"Shortest",e:"A shortest path has at most V-1 edges.",zh:"最短路最多 V-1 条边。"},
+{s:"If Bellman-Ford still improves on round V, the graph has...",o:["A negative cycle","A disconnected component","A positive cycle","A coding bug"],a:0,t:"Shortest",e:"Another relaxation means a negative cycle.",zh:"第 V 轮还能松弛即有负环。"},
+{s:"Complexity of Floyd-Warshall?",o:["O(V^3)","O(V^2)","O(VE)","O(E log V)"],a:0,t:"Shortest",e:"Three nested loops.",zh:"三重循环。"},
+{s:"Why must k be the outermost loop in Floyd-Warshall?",o:["D(k) depends only on D(k-1); otherwise updates within a round interfere","k is the row index","It reduces comparisons","It does not matter"],a:0,t:"Shortest",e:"Intermediate vertices are opened one layer at a time.",zh:"按允许的中转点逐层扩展。"},
+{s:"Best way to solve single-source shortest paths on a DAG?",o:["Relax edges in topological order, O(V+E)","Dijkstra","Floyd","BFS"],a:0,t:"Shortest",e:"No cycles, so one topological pass suffices.",zh:"按拓扑序松一遍。"},
+{s:"Johnson's algorithm is designed for...",o:["Sparse graphs with negative edges, all-pairs","Dense graphs, all-pairs","Single-source shortest paths","Negative cycle detection"],a:0,t:"Shortest",e:"Bellman-Ford reweighting, then Dijkstra from each vertex.",zh:"稀疏图+负权，全对最短路。"},
+{s:"In Johnson's algorithm, the reweighting formula is...",o:["w'(u,v) = w + h(u) - h(v)","w' = w + h(v) - h(u)","w' = w + h(u) + h(v)","w' = w - h(u)h(v)"],a:0,t:"Shortest",e:"It keeps weights non-negative and shortest paths unchanged.",zh:"保证非负且不改变最短路。"},
+{s:"Complexity of Johnson with a Fibonacci heap?",o:["O(V^2 log V + VE)","O(V^3)","O(VE)","O(E log V)"],a:0,t:"Shortest",e:"One Bellman-Ford plus V Dijkstra runs.",zh:"一次 BF + V 次 Dijkstra。"},
+{s:"Which vertex does Dijkstra settle at each step?",o:["The unsettled vertex with the smallest tentative distance","The smallest index","The highest degree","The last enqueued"],a:0,t:"Shortest",e:"Greedy minimum, then finalise it.",zh:"取最小的未定点并定死。"},
+/* strings */
+{s:"What is π[i]?",o:["Length of the longest proper prefix of P[0..i] that is also a suffix","The character value at i","The longest common substring of P and T","The length of P"],a:0,t:"Strings",e:"Proper means not the whole string.",zh:"最长真前缀=真后缀的长度。"},
+{s:"π[0] equals?",o:["0","1","Undefined","-1"],a:0,t:"Strings",e:"A length-1 string has no proper border.",zh:"长度 1 没有真前后缀。"},
+{s:"On a mismatch, KMP sets j to...",o:["π[j-1]","π[j]","j-1","0"],a:0,t:"Strings",e:"Fall back to the border of the matched prefix.",zh:"回退到已匹配前缀的 border。"},
+{s:"Complexity of KMP?",o:["O(n+m)","O(nm)","O(n log m)","O(m^2)"],a:0,t:"Strings",e:"The text pointer never moves back.",zh:"i 不回退。"},
+{s:"Worst-case complexity of naive string matching?",o:["O(nm)","O(n+m)","O(m log n)","O(n)"],a:0,t:"Strings",e:"Every alignment may compare m characters.",zh:"每次对齐都可能比到最后一个字符。"},
+{s:"What is a spurious hit in Rabin-Karp?",o:["Hashes match but the strings differ","Hashes differ but strings match","Two hash collisions in a row","A modulus overflow"],a:0,t:"Strings",e:"Every hash match must be verified.",zh:"哈希相等但字符不等。"},
+{s:"Worst-case complexity of Rabin-Karp?",o:["O(nm)","O(n+m)","O(n log m)","O(m^2)"],a:0,t:"Strings",e:"If all windows collide, every one is verified.",zh:"全撞哈希时退化成朴素。"},
+{s:"The π array is also known as...",o:["The longest prefix-suffix (LPS) array","The nextval array","A hash array","A suffix array"],a:0,t:"Strings",e:"Same numbers, different name. next/nextval are shifted/optimised variants.",zh:"π = LPS；next/nextval 是平移/优化版本。"},
+/* complexity */
+{s:"Build-Max-Heap on n elements runs in...",o:["O(n)","O(n log n)","O(log n)","O(n^2)"],a:0,t:"Complexity",e:"Bottom-up heapify is amortised linear.",zh:"自底向上摊还 O(n)。"},
+{s:"Worst-case complexity of quicksort?",o:["O(n^2)","O(n log n)","O(n)","O(n log log n)"],a:0,t:"Complexity",e:"Extremely unbalanced partitions.",zh:"划分极不平衡时。"},
+{s:"Extra space needed by merge sort?",o:["O(n)","O(1)","O(log n)","O(n log n)"],a:0,t:"Complexity",e:"Merging needs an auxiliary array.",zh:"合并需要辅助数组。"},
+{s:"Fibonacci heap decrease-key amortised cost?",o:["O(1)","O(log n)","O(n)","O(n log n)"],a:0,t:"Complexity",e:"This speeds up Prim and Dijkstra.",zh:"这是加速 Prim/Dijkstra 的原因。"},
+{s:"Which grows fastest?",o:["n!","2^n","n^3","n log n"],a:0,t:"Complexity",e:"Factorial dominates.",zh:"阶乘最大。"},
+{s:"Solution of T(n) = 2T(n/2) + n?",o:["O(n log n)","O(n)","O(n^2)","O(log n)"],a:0,t:"Complexity",e:"Master theorem, case 2.",zh:"主定理第二种情形。"}
+];
+
+var round=0, quiz=[];
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildSet(pool,n){
+  var picked=shuffle(pool.slice()).slice(0,Math.min(n,pool.length));
+  quiz=picked.map(function(item){
+    var opts=item.o.map(function(text,i){return {text:text, ok:i===item.a}});
+    shuffle(opts);
+    return {s:item.s,t:item.t,e:item.e,zh:item.zh,opts:opts,okIdx:opts.findIndex(function(o){return o.ok})};
+  });
+}
+function render(){
+  var html='';
+  quiz.forEach(function(q,i){
+    html+='<div class="q"><h2>'+(i+1)+'. <span style="color:#93a4b5;font-size:12px">['+q.t+']</span> '+esc(q.s)+'</h2>';
+    html+='<div class="zh">'+esc(q.zh)+'</div>';
+    q.opts.forEach(function(o,j){ html+='<label class="opt"><input type="radio" name="m'+i+'" value="'+j+'"><span>'+esc(o.text)+'</span></label>'; });
+    html+='</div>';
+  });
+  document.getElementById('quiz').innerHTML=html;
+  document.getElementById('done').style.display='none';
+  document.getElementById('cnt').textContent='0 / '+quiz.length;
+  document.getElementById('btn').disabled=false; document.getElementById('btn').textContent='Submit';
+}
+function refreshCnt(){ var n=0; quiz.forEach(function(_,i){ if(document.querySelector('input[name="m'+i+'"]:checked')) n++; }); document.getElementById('cnt').textContent=n+' / '+quiz.length; }
+document.addEventListener('change', function(e){
+  var l=e.target.closest('label.opt');
+  if(l){ var nm=e.target.name; document.querySelectorAll('label.opt').forEach(function(x){var i=x.querySelector('input'); if(i&&i.name===nm) x.classList.toggle('sel', i.checked);}); }
+  refreshCnt();
+});
+
+var HKEY='cps-mcq-en-history';
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY)||'[]'); }catch(e){ return []; } }
+function saveHist(h){ try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(-100))); }catch(e){} }
+function wrongPool(){
+  var h=loadHist(), seen={}, pool=[];
+  h.forEach(function(x){ (x.wrong||[]).forEach(function(w){ if(seen[w.s]) return; seen[w.s]=1; var it=BANK.find(function(b){return b.s===w.s}); if(it) pool.push(it); }); });
+  return pool;
+}
+function renderHist(){
+  var h=loadHist(), box=document.getElementById('histBox');
+  if(!h.length){ box.innerHTML='No records yet.'; return; }
+  var rows=h.slice(-8).reverse().map(function(x){ return '<tr><td>'+x.at+'</td><td>'+x.score+'/'+x.total+'</td><td>'+x.wrong.length+'</td></tr>'; }).join('');
+  var agg={}; h.forEach(function(x){ x.wrong.forEach(function(w){ agg[w.t]=(agg[w.t]||0)+1; }); });
+  var t=Object.keys(agg).sort().map(function(k){return k+': '+agg[k]}).join(', ');
+  box.innerHTML='<table class="tbl"><tr><th>Time</th><th>Score</th><th>Wrong</th></tr>'+rows+'</table><p class="hint">Wrong by topic: '+(t||'-')+'</p>';
+  document.getElementById('bestTag').textContent='Best '+(h.reduce(function(m,x){return Math.max(m,x.score)},0));
+}
+
+document.getElementById('btn').addEventListener('click', function(){
+  var score=0, wrong=[];
+  quiz.forEach(function(q,i){
+    var el=document.querySelector('input[name="m'+i+'"]:checked');
+    var pick=el?parseInt(el.value,10):-1;
+    if(pick===q.okIdx) score++; else wrong.push({s:q.s,t:q.t,got:pick>=0?q.opts[pick].text:'(blank)',ans:q.opts[q.okIdx].text,e:q.e,zh:q.zh});
+  });
+  document.querySelectorAll('#quiz .q').forEach(function(x){x.style.display='none';});
+  var d=document.getElementById('done'); d.style.display='block';
+  document.getElementById('doneText').innerHTML='<b style="font-size:24px">'+score+' / '+quiz.length+'</b>';
+  var html='';
+  if(wrong.length){
+    html='<div style="color:#cfe6ff;margin-top:8px"><b>Wrong ones</b></div>';
+    html+=wrong.map(function(w){ return '<div class="rc bad"><b>['+w.t+']</b> '+esc(w.s)+'<div style="color:#f2b14a">You: '+esc(w.got)+'</div><div style="color:#39c07f">Correct: '+esc(w.ans)+'</div><div style="color:#93a4b5">'+esc(w.e)+'</div><div class="zh">'+esc(w.zh)+'</div></div>'; }).join('');
+  }
+  document.getElementById('resDetail').innerHTML=html;
+  document.getElementById('btn').disabled=true; document.getElementById('btn').textContent='Submitted';
+  var h=loadHist(); h.push({at:new Date().toLocaleString(),score:score,total:quiz.length,wrong:wrong}); saveHist(h); renderHist();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+document.getElementById('newBtn').addEventListener('click', function(){ round++; document.getElementById('roundTag').textContent='Set '+round; buildSet(BANK,20); render(); });
+document.getElementById('wrongBtn').addEventListener('click', function(){
+  var pool=wrongPool();
+  if(!pool.length){ alert('No wrong questions yet.'); return; }
+  buildSet(pool, Math.min(20,pool.length)); render();
+  document.getElementById('roundTag').textContent='Wrong pool ('+pool.length+')';
+});
+document.getElementById('zhBtn').addEventListener('click', function(){
+  document.body.classList.toggle('showzh');
+  this.textContent = document.body.classList.contains('showzh') ? '中文：开' : '中文：关';
+});
+document.getElementById('clearBtn').addEventListener('click', function(){ if(confirm('Clear history?')){ localStorage.removeItem(HKEY); renderHist(); } });
+
+round=1; buildSet(BANK,20); render(); renderHist();
+window.__mcq={ get quiz(){return quiz;}, submit:function(){document.getElementById('btn').click();}, history:loadHist };
+</script>
+</body></html>

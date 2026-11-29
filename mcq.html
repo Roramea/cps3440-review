@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 选择题海</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#243343;--ink:#e8eef5;--dim:#93a4b5;--accent:#3ea6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:840px;margin:0 auto;padding:14px 12px 100px}
+header{position:sticky;top:0;z-index:9;background:#0f1720f2;padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}.sub{color:var(--dim);font-size:12.8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chip{background:#1d2a37;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#cfe6ff}
+button{background:var(--accent);color:#04203a;border:0;border-radius:9px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.ghost{background:#243343;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.q h2{font-size:15px;margin:0 0 8px;color:#cfe6ff}
+label.opt{display:flex;gap:8px;background:#1d2a37;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:14px}
+label.opt.sel{border-color:var(--accent)}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.rc{background:#131e28;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.8px}
+.rc.bad{border-color:#5a3a1f;background:#1e1a14}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0f1720ee;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:center}
+.foot .count{color:var(--dim);font-size:13px}
+.hint{color:var(--dim);font-size:12.8px}
+.tbl{width:100%;border-collapse:collapse;margin-top:6px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px;font-size:12.8px;text-align:center}
+.tbl th{background:#1d2a37;color:#cfe6ff}
+</style></head><body>
+<div class="wrap">
+<header>
+  <h1>选择题海 · 每组随机 20 题</h1>
+  <div class="sub">覆盖遍历/拓扑/MST/最短路/字符串/贪心/堆；交卷给分 + 错题解释；记录只存本机。</div>
+  <div class="row">
+    <span class="chip" id="roundTag">第 1 组</span>
+    <span class="chip" id="bestTag">最好 —</span>
+    <button class="ghost" id="newBtn">再来一组</button>
+    <span class="chip" id="poolTag">错题库 0</span>
+    <button class="ghost" id="wrongBtn">只刷错题（累计）</button>
+  </div>
+</header>
+
+<div id="quiz"></div>
+<div class="res" id="done" style="display:none"><b>结果</b><p id="doneText"></p><div id="resDetail"></div></div>
+
+<div class="q">
+  <h2>历史（本机）</h2>
+  <div id="histBox" class="hint">还没有记录。</div>
+  <div class="row"><button class="ghost" id="clearBtn">清空</button></div>
+</div>
+</div>
+<div class="foot"><span class="count" id="cnt">0 / 20</span><button id="btn">交卷</button></div>
+
+<script>
+var BANK=[
+/* 图遍历 */
+{s:"BFS 中 d(v) 的含义是？",o:["从起点到 v 的最少边数","v 的度数","v 的完成时间","v 到起点的距离×2"],a:0,t:"遍历",e:"BFS 按层扩展，d 就是层号=边数。"},
+{s:"用邻接表，BFS 与 DFS 的时间复杂度都是？",o:["O(V+E)","O(VE)","O(E log V)","O(V²)"],a:0,t:"遍历",e:"每个点进一次、每条边看一次。"},
+{s:"无向图做 DFS，边只可能是？",o:["树边和回边","树边和前向边","前向边和交叉边","四种都有"],a:0,t:"遍历",e:"无向图里非树边都连向祖先，即回边。"},
+{s:"有向图 DFS 中，指向祖先的非树边叫？",o:["回边 back edge","前向边 forward edge","交叉边 cross edge","树边"],a:0,t:"遍历",e:"回边指祖先，前向边指后代。"},
+{s:"有向图 DFS 中，指向后代的非树边叫？",o:["前向边 forward edge","回边 back edge","交叉边 cross edge","树边"],a:0,t:"遍历",e:"前向边指后代。"},
+{s:"无向连通图，BFS 树有几条边？",o:["V−1","E","V","E−V+1"],a:0,t:"遍历",e:"生成树总是 V−1 条边。"},
+{s:"DFS 的 f(v) 表示？",o:["v 的所有邻居处理完、离开 v 的时间","v 被发现的时间","v 的度数","v 所在层号"],a:0,t:"遍历",e:"d 是进入，f 是离开。"},
+{s:"DFS 时间戳的取值范围是？",o:["1 到 2V","1 到 V","0 到 V","1 到 E"],a:0,t:"遍历",e:"每个点进入+离开各一次。"},
+{s:"BFS 用的是什么数据结构？",o:["队列（FIFO）","栈（LIFO）","优先队列","并查集"],a:0,t:"遍历",e:"BFS 队列，DFS 栈/递归。"},
+{s:"对同一张图，BFS 的 d 和 DFS 的 d 一定相同吗？",o:["不一定，BFS 是层数、DFS 是时间","一定相同","BFS 总是更大","只在树上相同"],a:0,t:"遍历",e:"两者含义不同。"},
+{s:"DFS 里，若 u 是 v 的祖先，则？",o:["d(u)<d(v) 且 f(v)<f(u)","d(u)>d(v)","f(u)<f(v)","二者无关系"],a:0,t:"遍历",e:"区间严格嵌套。"},
+{s:"有向图 DFS 的交叉边指向？",o:["既不是祖先也不是后代的已访问点","祖先","后代","未访问点"],a:0,t:"遍历",e:"交叉边连接两棵不同的 DFS 子树。"},
+
+/* 拓扑 */
+{s:"拓扑排序存在的充要条件？",o:["图是 DAG","图连通","边权非负","每个点入度≤1"],a:0,t:"拓扑",e:"有环就没有拓扑序。"},
+{s:"按 DFS 做拓扑排序，取法是？",o:["完成时间 f 从大到小","f 从小到大","d 从大到小","d 从小到大"],a:0,t:"拓扑",e:"f 最大的是源。"},
+{s:"Kahn 算法每步取什么入队？",o:["入度为 0 的点","出度为 0 的点","权重最小的点","度数最大的点"],a:0,t:"拓扑",e:"删掉入度 0 的点并减邻居入度。"},
+{s:"Kahn 跑完后出队点数小于 V，说明？",o:["图里有环","图不连通","有负权","有重边"],a:0,t:"拓扑",e:"环上的点入度永远不为 0。"},
+{s:"DAG 的拓扑序唯一，当且仅当？",o:["存在一条经过所有点的有向路径","图是树","所有边权相同","入度都为 1"],a:0,t:"拓扑",e:"否则总有两个点可交换。"},
+
+/* MST */
+{s:"Prim 算法的正确性依据是？",o:["割性质 cut property","三角不等式","握手定理","抽屉原理"],a:0,t:"MST",e:"跨割最轻边一定属于某棵 MST。"},
+{s:"Kruskal 判环用什么结构？",o:["并查集","优先队列","栈","邻接矩阵"],a:0,t:"MST",e:"union–find 判断两端是否已连通。"},
+{s:"Kruskal 的复杂度（邻接表/边表）？",o:["O(E log E)","O(V+E)","O(V²)","O(E log V) 不可能"],a:0,t:"MST",e:"排序边 O(E log E)。"},
+{s:"Prim 用二叉堆的复杂度？",o:["O(E log V)","O(V+E)","O(V³)","O(E log E)"],a:0,t:"MST",e:"每条边一次 decrease-key。"},
+{s:"Prim 用斐波那契堆的复杂度？",o:["O(E + V log V)","O(E log V)","O(V²)","O(V³)"],a:0,t:"MST",e:"decrease-key 摊还 O(1)。"},
+{s:"Prim 用邻接矩阵的朴素实现复杂度？",o:["O(V²)","O(E log V)","O(E+V)","O(V³)"],a:0,t:"MST",e:"每轮扫一遍找最小。"},
+{s:"所有边权互不相同，MST 会怎样？",o:["唯一","仍可能多棵","一定不存在","只与度数有关"],a:0,t:"MST",e:"权重唯一则 MST 唯一。"},
+{s:"Kruskal 与 Prim 得到的 MST 总权重？",o:["一定相同","可能不同","Kruskal 更小","Prim 更小"],a:0,t:"MST",e:"所有 MST 的总权重都等于最小可能值，所以一定相同；等权时两棵树本身可能不同。"},
+{s:"割性质说的「跨割最小边」属于？",o:["某棵最小生成树","所有生成树","一定是最小生成树唯一的边","不一定在 MST 里"],a:0,t:"MST",e:"至少存在一棵 MST 含它。"},
+
+/* 最短路 */
+{s:"Dijkstra 要求边权满足？",o:["非负","互不相同","整数","无向"],a:0,t:"最短路",e:"负权会让「定死」失效。"},
+{s:"Bellman–Ford 对 V 个点要做几轮松弛？",o:["V−1","V","V+1","E−1"],a:0,t:"最短路",e:"最短路最多 V−1 条边。"},
+{s:"Bellman–Ford 第 V 轮还能变小，说明？",o:["存在负环","图不连通","有正环","算法写错了"],a:0,t:"最短路",e:"再松弛一次仍变小即有负环。"},
+{s:"Floyd–Warshall 的复杂度？",o:["O(V³)","O(V²)","O(VE)","O(E log V)"],a:0,t:"最短路",e:"三重循环。"},
+{s:"Floyd 里 k 为什么必须最外层？",o:["D(k) 只依赖 D(k−1)，否则同轮互相污染","k 是行号","放内层会少比较","其实无所谓"],a:0,t:"最短路",e:"按「允许的中转点集合」逐层扩展。"},
+{s:"DAG 上单源最短路最优做法？",o:["按拓扑序松弛一遍 O(V+E)","Dijkstra","Floyd","BFS"],a:0,t:"最短路",e:"无环，一遍拓扑序即可。"},
+{s:"Johnson 适合什么场景？",o:["稀疏图 + 负权边的全对最短路","稠密图全对最短路","单源最短路","负环检测"],a:0,t:"最短路",e:"先 BF 重标，再逐点 Dijkstra。"},
+{s:"Johnson 里重标的公式是？",o:["w′(u,v)=w+h(u)−h(v)","w′=w+h(v)−h(u)","w′=w+h(u)+h(v)","w′=w−h(u)h(v)"],a:0,t:"最短路",e:"保证非负且不改变最短路。"},
+{s:"Johnson 用斐波那契堆的复杂度？",o:["O(V² lg V + VE)","O(V³)","O(VE)","O(E log V)"],a:0,t:"最短路",e:"BF 一次 + V 次 Dijkstra。"},
+{s:"Dijkstra 每轮选哪个点？",o:["dist 最小的未定点","编号最小的点","度数最大的点","最后一个入队的点"],a:0,t:"最短路",e:"贪心取最小并定死。"},
+
+/* 字符串 */
+{s:"π[i] 的定义是？",o:["P[0..i] 的最长真前缀=真后缀长度","P[i] 的字符值","P 的最长公共子串","P 的长度"],a:0,t:"字符串",e:"真前缀/后缀不含整串。"},
+{s:"π[0] 等于？",o:["0","1","无定义","−1"],a:0,t:"字符串",e:"长度 1 的串没有真前后缀。"},
+{s:"KMP 失配时 j 更新为？",o:["π[j−1]","π[j]","j−1","0"],a:0,t:"字符串",e:"回退到已匹配前缀的 border。"},
+{s:"KMP 的复杂度？",o:["O(n+m)","O(nm)","O(n log m)","O(m²)"],a:0,t:"字符串",e:"i 不回退。"},
+{s:"朴素匹配的最坏复杂度？",o:["O(nm)","O(n+m)","O(m log n)","O(n)"],a:0,t:"字符串",e:"每次对齐都可能比到最后一个字符。"},
+{s:"Rabin–Karp 的伪命中是指？",o:["哈希相等但字符串不等","哈希不等但字符串相等","两次哈希冲突","模数溢出"],a:0,t:"字符串",e:"需要逐字符复核。"},
+{s:"Rabin–Karp 最坏复杂度？",o:["O(nm)","O(n+m)","O(n log m)","O(m²)"],a:0,t:"字符串",e:"全撞同一个哈希时退化成 naive。"},
+{s:"π 数组又叫？",o:["LPS 最长前缀后缀数组","nextval 数组","哈希数组","后缀数组"],a:0,t:"字符串",e:"同一概念不同叫法。"},
+
+/* 贪心 */
+{s:"活动选择按什么排序？",o:["结束时间升序","开始时间升序","持续时间升序","权重降序"],a:0,t:"贪心",e:"最早结束留最多空间。"},
+{s:"Huffman 每次合并？",o:["频率最小的两个","频率最大的两个","任意两个","相邻两个"],a:0,t:"贪心",e:"合并最小的两个使总代价最小。"},
+{s:"Huffman 的总代价是？",o:["所有合并值之和","所有叶子频率之和","最长编码长度","树的深度"],a:0,t:"贪心",e:"等于带权路径长度。"},
+{s:"贪心算法安全的两个条件？",o:["最优子结构 + 贪心选择性质","只要最优子结构","只要无负权","必须是 DAG"],a:0,t:"贪心",e:"缺一不可。"},
+{s:"拟阵（matroid）保证贪心最优靠的性质？",o:["交换性质","三角不等式","割性质","抽屉原理"],a:0,t:"贪心",e:"独立集 + 交换性质。"},
+
+/* 堆 */
+{s:"斐波那契堆的 decrease-key 摊还复杂度？",o:["O(1)","O(log n)","O(n)","O(n log n)"],a:0,t:"堆",e:"这是它加速 Prim/Dijkstra 的原因。"},
+{s:"二叉堆的 extract-min 复杂度？",o:["O(log n)","O(1)","O(n)","O(n log n)"],a:0,t:"堆",e:"下沉 log n。"},
+{s:"Dijkstra 用二叉堆的复杂度？",o:["O(E log V)","O(V²)","O(E+V)","O(V³)"],a:0,t:"堆",e:"每边一次 decrease-key。"},
+
+/* 复杂度专项 */
+{s:"BFS 在邻接表上的复杂度？",o:["O(V+E)","O(V2)","O(E log V)","O(VE)"],a:0,t:"复杂度",e:"每点入队一次、每边扫一次。"},
+{s:"DFS 在邻接表上的复杂度？",o:["O(V+E)","O(V2)","O(V log V)","O(VE)"],a:0,t:"复杂度",e:"与 BFS 同阶。"},
+{s:"BFS 在邻接矩阵上的复杂度？",o:["O(V2)","O(V+E)","O(E log V)","O(VE)"],a:0,t:"复杂度",e:"每点扫一整行。"},
+{s:"Kahn 拓扑排序的复杂度？",o:["O(V+E)","O(V2)","O(E log E)","O(V log V)"],a:0,t:"复杂度",e:"入度表 + 每条边减一次。"},
+{s:"Kruskal 的复杂度？",o:["O(E log E)","O(V2)","O(E+V)","O(V3)"],a:0,t:"复杂度",e:"排序边主导，并查集近 O(1)。"},
+{s:"Prim 用数组（每轮扫描）的复杂度？",o:["O(V2)","O(E log V)","O(E+V)","O(E log E)"],a:0,t:"复杂度",e:"V 轮，每轮 O(V) 找最小。"},
+{s:"Johnson 算法用斐波那契堆的复杂度？",o:["O(V2 log V + VE)","O(V3)","O(VE)","O(E log V)"],a:0,t:"复杂度",e:"一次 BF + V 次 Dijkstra。"},
+{s:"矩阵「重复平方」求全对最短路的复杂度？",o:["O(V3 log V)","O(V3)","O(V2 log V)","O(VE)"],a:0,t:"复杂度",e:"log V 次矩阵乘法。"},
+{s:"Kosaraju / Tarjan 求强连通分量的复杂度？",o:["O(V+E)","O(V2)","O(E log V)","O(VE)"],a:0,t:"复杂度",e:"两次 DFS。"},
+{s:"朴素字符串匹配的最坏复杂度？",o:["O((n−m+1)m)","O(n+m)","O(n log m)","O(m2)"],a:0,t:"复杂度",e:"即 O(nm)。"},
+{s:"KMP 的预处理与匹配合计？",o:["O(n+m)","O(nm)","O(n log m)","O(m2)"],a:0,t:"复杂度",e:"π 是 O(m)，匹配 O(n)。"},
+{s:"计算前缀函数 π 的复杂度？",o:["O(m)","O(m2)","O(n+m)","O(nm)"],a:0,t:"复杂度",e:"一趟扫描。"},
+{s:"Rabin–Karp 的期望复杂度？",o:["O(n+m)","O(nm)","O(n log m)","O(m2)"],a:0,t:"复杂度",e:"哈希分散时很少核验。"},
+{s:"Rabin–Karp 的最坏复杂度？",o:["O(nm)","O(n+m)","O(n log m)","O(n2)"],a:0,t:"复杂度",e:"所有窗口哈希相同就退化成朴素。"},
+{s:"活动选择（含排序）的复杂度？",o:["O(n log n)","O(n)","O(n2)","O(n log log n)"],a:0,t:"复杂度",e:"瓶颈在按结束时间排序。"},
+{s:"Huffman 建树（二叉堆）的复杂度？",o:["O(n log n)","O(n)","O(n2)","O(log n)"],a:0,t:"复杂度",e:"n−1 次合并，每次堆操作 log n。"},
+{s:"BUILD-MAX-HEAP 的复杂度？",o:["O(n)","O(n log n)","O(log n)","O(n2)"],a:0,t:"复杂度",e:"自底向上摊还 O(n)。"},
+{s:"堆排序的最坏复杂度？",o:["O(n log n)","O(n2)","O(n)","O(n log log n)"],a:0,t:"复杂度",e:"建堆 O(n) + n 次 extract O(log n)。"},
+{s:"快速排序的最坏复杂度？",o:["O(n2)","O(n log n)","O(n)","O(n log log n)"],a:0,t:"复杂度",e:"每次划分极不平衡时。"},
+{s:"归并排序的额外空间？",o:["O(n)","O(1)","O(log n)","O(n log n)"],a:0,t:"复杂度",e:"合并需要辅助数组。"},
+{s:"计数排序的复杂度？",o:["O(n+k)","O(n log n)","O(nk)","O(k log n)"],a:0,t:"复杂度",e:"k 是值域。"},
+{s:"基数排序的复杂度？",o:["O(d(n+k))","O(n log n)","O(nk)","O(d n log n)"],a:0,t:"复杂度",e:"d 位数，每位一次计数排序。"},
+{s:"斐波那契堆 decrease-key 的摊还复杂度？",o:["O(1)","O(log n)","O(n)","O(n log n)"],a:0,t:"复杂度",e:"这是它加速 Prim/Dijkstra 的原因。"},
+{s:"二分查找的复杂度？",o:["O(log n)","O(n)","O(1)","O(n log n)"],a:0,t:"复杂度",e:"每次砍一半。"},
+{s:"归并排序的最坏复杂度？",o:["O(n log n)","O(n2)","O(n)","O(n log log n)"],a:0,t:"复杂度",e:"三种情况都是 n log n。"},
+{s:"Bellman–Ford 的复杂度？",o:["O(VE)","O(V2)","O(E log V)","O(V+E)"],a:0,t:"复杂度",e:"V−1 轮，每轮扫所有边。"},
+{s:"DAG 上单源最短路的复杂度？",o:["O(V+E)","O(E log V)","O(VE)","O(V2)"],a:0,t:"复杂度",e:"拓扑序各松弛一次。"},
+{s:"下列函数增长最快的是？",o:["n!","2^n","n3","n log n"],a:0,t:"复杂度",e:"阶乘最大。"},
+{s:"T(n)=2T(n/2)+n 的解？",o:["O(n log n)","O(n)","O(n2)","O(log n)"],a:0,t:"复杂度",e:"主定理第二种情形。"},
+{s:"T(n)=T(n−1)+n 的解？",o:["O(n2)","O(n log n)","O(n)","O(2^n)"],a:0,t:"复杂度",e:"等差求和。"},
+{s:"邻接矩阵做 Dijkstra（不用堆）的复杂度？",o:["O(V2)","O(E log V)","O(V+E)","O(VE)"],a:0,t:"复杂度",e:"V 轮 × 每轮扫 V。"},
+{s:"Prim 用二叉堆相比数组版，优势在？",o:["稀疏图更快：O(E log V) vs O(V2)","任何图都更快","空间更小","不用优先队列"],a:0,t:"复杂度",e:"稠密图 E≈V2 时两者同阶。"}
+];
+
+var round=0, quiz=[], answers=[];
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildSet(pool, n){
+  var picked = shuffle(pool.slice()).slice(0, Math.min(n, pool.length));
+  quiz = picked.map(function(item){
+    var opts = item.o.map(function(text,i){return {text:text, ok:i===item.a}});
+    shuffle(opts);
+    return {s:item.s, t:item.t, e:item.e, opts:opts, okIdx:opts.findIndex(function(o){return o.ok})};
+  });
+  answers = quiz.map(function(){ return -1; });
+}
+
+function render(){
+  var html='';
+  quiz.forEach(function(q,i){
+    html+='<div class="q" data-i="'+i+'"><h2>'+(i+1)+'. <span style="color:#93a4b5;font-size:12px">['+q.t+']</span> '+esc(q.s)+'</h2>';
+    q.opts.forEach(function(o,j){
+      html+='<label class="opt"><input type="radio" name="m'+i+'" value="'+j+'"><span>'+esc(o.text)+'</span></label>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('quiz').innerHTML=html;
+  document.getElementById('done').style.display='none';
+  document.getElementById('cnt').textContent='0 / '+quiz.length;
+  document.getElementById('btn').disabled=false; document.getElementById('btn').textContent='交卷';
+}
+function refreshCnt(){
+  var n=0; quiz.forEach(function(_,i){ if(document.querySelector('input[name="m'+i+'"]:checked')) n++; });
+  document.getElementById('cnt').textContent=n+' / '+quiz.length;
+}
+document.addEventListener('change', function(e){
+  var l=e.target.closest('label.opt');
+  if(l){ var nm=e.target.name; document.querySelectorAll('label.opt').forEach(function(x){var i=x.querySelector('input'); if(i&&i.name===nm) x.classList.toggle('sel', i.checked);}); }
+  refreshCnt();
+});
+
+var HKEY='cps-mcq-history';
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY)||'[]'); }catch(e){ return []; } }
+function saveHist(h){ try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(-100))); }catch(e){} }
+function wrongPool(){
+  var h=loadHist(), seen={}, pool=[];
+  h.forEach(function(x){ (x.wrong||[]).forEach(function(w){
+    if(seen[w.s]) return; seen[w.s]=1;
+    var it=BANK.find(function(b){return b.s===w.s});
+    if(it) pool.push(it);
+  }); });
+  return pool;
+}
+function renderHist(){
+  var h=loadHist(), box=document.getElementById('histBox');
+  var pt=document.getElementById('poolTag'); if(pt) pt.textContent='错题库 '+wrongPool().length;
+  if(!h.length){ box.innerHTML='还没有记录。'; return; }
+  var rows=h.slice(-8).reverse().map(function(x){ return '<tr><td>'+x.at+'</td><td>'+x.score+'/'+x.total+'</td><td>'+x.wrong.length+'</td></tr>'; }).join('');
+  var agg={};
+  h.forEach(function(x){ x.wrong.forEach(function(w){ agg[w.t]=(agg[w.t]||0)+1; }); });
+  var aggTxt=Object.keys(agg).sort().map(function(k){return k+'：'+agg[k]}).join('，');
+  box.innerHTML='<table class="tbl"><tr><th>时间</th><th>分数</th><th>错</th></tr>'+rows+'</table><p class="hint">累计错题分布：'+(aggTxt||'—')+'</p>';
+  var best=h.reduce(function(m,x){return Math.max(m,x.score)},0);
+  document.getElementById('bestTag').textContent='最好 '+best;
+}
+
+document.getElementById('btn').addEventListener('click', function(){
+  var score=0, wrong=[];
+  quiz.forEach(function(q,i){
+    var el=document.querySelector('input[name="m'+i+'"]:checked');
+    var pick = el? parseInt(el.value,10): -1;
+    if(pick===q.okIdx) score++; else wrong.push({s:q.s, t:q.t, got: pick>=0?q.opts[pick].text:'（空）', ans:q.opts[q.okIdx].text, e:q.e});
+  });
+  document.querySelectorAll('#quiz .q').forEach(function(x){x.style.display='none';});
+  var d=document.getElementById('done'); d.style.display='block';
+  var pct=Math.round(score/quiz.length*100);
+  document.getElementById('doneText').innerHTML='<b style="font-size:24px">'+score+' / '+quiz.length+'（'+pct+' 分）</b>';
+  var html='';
+  if(wrong.length){
+    html='<div style="color:#cfe6ff;margin-top:8px"><b>错题与解释</b></div>';
+    html+=wrong.map(function(w){
+      return '<div class="rc bad"><b>['+w.t+']</b> '+esc(w.s)+'<div style="color:#f2b14a">你选：'+esc(w.got)+'</div><div style="color:#39c07f">正确：'+esc(w.ans)+'</div><div style="color:#93a4b5">'+esc(w.e)+'</div></div>';
+    }).join('');
+  }
+  document.getElementById('resDetail').innerHTML=html;
+  document.getElementById('btn').disabled=true; document.getElementById('btn').textContent='已交卷';
+  var h=loadHist();
+  h.push({at:new Date().toLocaleString(), score:score, total:quiz.length, wrong:wrong});
+  saveHist(h); renderHist();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+document.getElementById('newBtn').addEventListener('click', function(){
+  round++;
+  document.getElementById('roundTag').textContent='第 '+round+' 组';
+  buildSet(BANK, 20); render();
+});
+document.getElementById('wrongBtn').addEventListener('click', function(){
+  var pool=wrongPool();
+  if(!pool.length){ alert('错题库是空的（要么没交过卷，要么全对）'); return; }
+  var n=Math.min(20, pool.length);
+  buildSet(pool, n); render();
+  document.getElementById('roundTag').textContent='错题重刷（'+pool.length+' 题池）';
+});
+document.getElementById('clearBtn').addEventListener('click', function(){
+  if(confirm('清空本机记录？')){ localStorage.removeItem(HKEY); renderHist(); }
+});
+
+round=1;
+buildSet(BANK, 20); render(); renderHist();
+window.__mcq={ get quiz(){return quiz;}, submit:function(){document.getElementById('btn').click();}, history:loadHist };
+</script>
+</body></html>

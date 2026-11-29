@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>DFS 的 d/f 时间戳动画</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;margin:0;background:#f5f7fa;color:#222}
+.wrap{display:flex;gap:24px;padding:20px;max-width:1280px;margin:0 auto}
+.left{background:#fff;border-radius:12px;padding:12px;box-shadow:0 2px 10px #0001}
+.right{flex:1;min-width:420px}
+h1{font-size:20px;margin:0 0 6px}
+.hint{color:#555;font-size:13px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0001}
+th,td{border:1px solid #e3e7ee;padding:7px 6px;text-align:center;font-family:Consolas,monospace;font-size:15px}
+th{background:#eef3fb}
+td.rowh{background:#f7f9fc;font-weight:600;font-family:"Microsoft YaHei"}
+.log{background:#0f172a;color:#d6e2ff;border-radius:10px;padding:12px 14px;font-family:Consolas,monospace;font-size:14px;min-height:84px;margin-top:14px;white-space:pre-wrap}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;background:#2f6fed;color:#fff;cursor:pointer}
+button.ghost{background:#e8eefc;color:#2f6fed}
+button:disabled{opacity:.45;cursor:default}
+.explain{background:#fff;border-radius:10px;padding:12px 16px;margin-top:14px;font-size:13.5px;line-height:1.7;box-shadow:0 2px 10px #0001}
+b{color:#c62828}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}.nav a{color:#2f5fd0;text-decoration:none}
+/* mobile-fix: 图形自适应 + 窄屏堆叠 */
+svg{max-width:100%;height:auto}
+.left{flex:1 1 520px;min-width:0;max-width:100%;overflow-x:auto}
+.right{flex:1 1 320px;min-width:0}
+.wrap,.cols{flex-wrap:wrap}
+@media(max-width:900px){
+  .wrap,.cols{flex-direction:column}
+  .left,.right{width:100%;min-width:0}
+}
+</style></head><body><div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/concepts.html">词典</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS Q1</a><a href="../pages/dfs2.html">DFS Q1+Q2</a><a href="../pages/edges.html">数边 / 边的类型</a></div>
+<div class="wrap">
+<div class="left"><svg id="g" viewBox="0 0 800 640" width="800" height="640">
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#666"/></marker>
+<marker id="ar2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#e05252"/></marker></defs>
+<line id="e0" x1="376" y1="74" x2="218" y2="164" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<line id="e1" x1="424" y1="74" x2="582" y2="164" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<line id="e2" x1="214" y1="194" x2="372" y2="284" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<line id="e3" x1="586" y1="194" x2="428" y2="284" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<line id="e4" x1="400" y1="328" x2="400" y2="398" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<line id="e5" x1="376" y1="445" x2="217" y2="543" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<line id="e6" x1="211" y1="541" x2="586" y2="201" stroke="#999" stroke-width="2.5" marker-end="url(#ar)"/>
+<circle id="cA" cx="400" cy="60" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="66" text-anchor="middle" font-size="20" font-family="Segoe UI"> A</text>
+<text id="dlA" x="354" y="50" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="flA" x="430" y="66" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="cB" cx="190" cy="180" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="190" y="186" text-anchor="middle" font-size="20" font-family="Segoe UI"> B</text>
+<text id="dlB" x="144" y="170" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="flB" x="220" y="186" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="cC" cx="610" cy="180" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="610" y="186" text-anchor="middle" font-size="20" font-family="Segoe UI"> C</text>
+<text id="dlC" x="564" y="170" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="flC" x="640" y="186" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="cD" cx="400" cy="300" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="306" text-anchor="middle" font-size="20" font-family="Segoe UI"> D</text>
+<text id="dlD" x="354" y="290" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="flD" x="430" y="306" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="cE" cx="400" cy="430" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="436" text-anchor="middle" font-size="20" font-family="Segoe UI"> E</text>
+<text id="dlE" x="354" y="420" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="flE" x="430" y="436" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="cF" cx="190" cy="560" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="190" y="566" text-anchor="middle" font-size="20" font-family="Segoe UI"> F</text>
+<text id="dlF" x="144" y="550" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="flF" x="220" y="566" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+</svg></div>
+<div class="right">
+<h1>DFS 的 d / f 是怎么算出来的</h1>
+<div class="hint">蓝色 d = 进入时间；绿色 f = 离开时间。每点一次“下一步”，时间加 1，看动画和表一起变。</div>
+<table><tr><th>顶点</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+<tr><td class="rowh">d（进入）</td><td id='dA'></td><td id='dB'></td><td id='dC'></td><td id='dD'></td><td id='dE'></td><td id='dF'></td></tr>
+<tr><td class="rowh">f（离开）</td><td id='fA'></td><td id='fB'></td><td id='fC'></td><td id='fD'></td><td id='fE'></td><td id='fF'></td></tr></table>
+<div class="log" id="log"></div>
+<div class="btns">
+<button id="prev" class="ghost">上一步</button>
+<button id="next">下一步</button>
+<button id="auto" class="ghost">自动播放</button>
+<button id="reset" class="ghost">重置</button>
+<span id="cnt" style="align-self:center;color:#666;font-size:13px"></span>
+</div>
+<div class="explain">
+<b>只看一句话：</b>d 是“进门”，f 是“出门”。走到一个点先记 d；等它的所有邻居都走完、准备退回父节点时，再记 f。<br>
+所以：叶子一定 f=d+1；父节点的 f 一定大于它所有孩子的 f；f 永远是 1,2,3… 一路加上去，不会重复。<br>
+本例轨迹：A1 → B2 → D3 → E4 → F5 → C6；C 没有新邻居，f7；退回 F f8；退 E f9；退 D f10；退 B f11；退 A f12。
+</div>
+</div>
+</div>
+<script>
+const frames = [{"action": "enter", "v": "A", "d": {"A": 1}, "f": {}, "stack": ["A"], "log": "time=1  进入 A → d[A]=1", "time": 1}, {"action": "enter", "v": "B", "d": {"A": 1, "B": 2}, "f": {}, "stack": ["A", "B"], "log": "time=2  进入 B → d[B]=2", "time": 2}, {"action": "enter", "v": "D", "d": {"A": 1, "B": 2, "D": 3}, "f": {}, "stack": ["A", "B", "D"], "log": "time=3  进入 D → d[D]=3", "time": 3}, {"action": "enter", "v": "E", "d": {"A": 1, "B": 2, "D": 3, "E": 4}, "f": {}, "stack": ["A", "B", "D", "E"], "log": "time=4  进入 E → d[E]=4", "time": 4}, {"action": "enter", "v": "F", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5}, "f": {}, "stack": ["A", "B", "D", "E", "F"], "log": "time=5  进入 F → d[F]=5", "time": 5}, {"action": "enter", "v": "C", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {}, "stack": ["A", "B", "D", "E", "F", "C"], "log": "time=6  进入 C → d[C]=6", "time": 6}, {"action": "exit", "v": "C", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7}, "stack": ["A", "B", "D", "E", "F"], "log": "time=7  离开 C → f[C]=7", "time": 7}, {"action": "exit", "v": "F", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8}, "stack": ["A", "B", "D", "E"], "log": "time=8  离开 F → f[F]=8", "time": 8}, {"action": "exit", "v": "E", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9}, "stack": ["A", "B", "D"], "log": "time=9  离开 E → f[E]=9", "time": 9}, {"action": "exit", "v": "D", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9, "D": 10}, "stack": ["A", "B"], "log": "time=10  离开 D → f[D]=10", "time": 10}, {"action": "exit", "v": "B", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9, "D": 10, "B": 11}, "stack": ["A"], "log": "time=11  离开 B → f[B]=11", "time": 11}, {"action": "exit", "v": "A", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9, "D": 10, "B": 11, "A": 12}, "stack": [], "log": "time=12  离开 A → f[A]=12", "time": 12}];
+const verts = ["A", "B", "C", "D", "E", "F"];
+const edges = [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"], ["E", "F"], ["F", "C"]];
+let i = -1, timer = null;
+const dEls = {}, fEls = {}, dT = {}, fT = {};
+verts.forEach(v => { dEls[v] = document.getElementById('dl'+v); fEls[v] = document.getElementById('fl'+v); dT[v] = document.getElementById('d'+v); fT[v] = document.getElementById('f'+v); });
+function render(k){
+  const fr = frames[k];
+  verts.forEach(v => {
+    dEls[v].textContent = fr.d[v] !== undefined ? 'd='+fr.d[v] : '';
+    fEls[v].textContent = fr.f[v] !== undefined ? 'f='+fr.f[v] : '';
+    dT[v].textContent = fr.d[v] !== undefined ? fr.d[v] : '';
+    fT[v].textContent = fr.f[v] !== undefined ? fr.f[v] : '';
+    const c = document.getElementById('c'+v);
+    c.setAttribute('fill', v===fr.v ? '#ffe3e3' : (fr.d[v]!==undefined ? '#e8f5e9' : '#fff'));
+    c.setAttribute('stroke', v===fr.v ? '#e05252' : '#333');
+  });
+  document.getElementById('log').textContent = fr.log + (fr.stack.length ? '\n栈：' + fr.stack.join(' → ') : '\n栈：空');
+  document.getElementById('prev').disabled = k<=0;
+  document.getElementById('next').disabled = k>=frames.length-1;
+  document.getElementById('cnt').textContent = (k+1) + ' / ' + frames.length;
+  // edges: tree edges among d-known and parent relation not tracked; keep neutral
+}
+function step(){ if(i<frames.length-1){ i++; render(i); } }
+function reset(){ i=-1; clearInterval(timer); timer=null; document.getElementById('auto').textContent='自动播放'; i=0; render(0); }
+document.getElementById('next').onclick = step;
+document.getElementById('prev').onclick = () => { if(i>0){ i--; render(i); } };
+document.getElementById('reset').onclick = reset;
+document.getElementById('auto').onclick = () => {
+  if(timer){ clearInterval(timer); timer=null; document.getElementById('auto').textContent='自动播放'; }
+  else { timer=setInterval(()=>{ if(i>=frames.length-1){ clearInterval(timer); timer=null; document.getElementById('auto').textContent='自动播放'; } else step(); }, 900); document.getElementById('auto').textContent='暂停'; }
+};
+reset();
+</script>
+</body></html>
+

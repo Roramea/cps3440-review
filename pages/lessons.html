@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 错题讲解 · 五个洞</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2430;font-family:"Microsoft YaHei",Segoe UI,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 20px 48px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:17px;margin:0 0 8px;color:#1d2b4f}
+.card h3{font-size:14.5px;margin:14px 0 6px;color:#2f4a7a}
+.card p,.card li{font-size:14px;line-height:1.85}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:6px 8px;font-size:13px;text-align:center}
+th{background:#eef3fb}
+td.l{text-align:left}
+.rule{background:#eef5ff;border-left:4px solid #2f6fed;padding:9px 12px;border-radius:6px;font-size:14px;margin:6px 0 10px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+details{margin-top:8px;background:#f7f9fe;border:1px solid #e0e7f5;border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;color:#2f5fd0;font-size:13.5px;font-weight:600}
+.mono{font-family:Consolas,monospace}
+.hl{background:#ffecec}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/lessons.html">错题讲解</a><a href="../mini.html">诊断小测</a><a href="../pages/cheatsheet.html">考前清单 B</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS 动画</a></div>
+<header><h1>错题讲解 · 五个洞</h1><p>来自模拟卷 A 与诊断小测：DFS 的 d/f、Prim 同权、负权与 Dijkstra、π 数组、Johnson。每节：一句规则 → 一个算好的例子 → 易错 → 一道自测。</p></header>
+<div class="wrap">
+
+<div class="card">
+<h2>1. DFS 的 d 和 f，别看反</h2>
+<div class="rule"><b>d = 进入的时间，f = 离开的时间</b>；「离开」指这个点的所有邻居都走完了。一棵 DFS 树里，祖先的 d 最小、f 最大。</div>
+<h3>例子：无向图 1-2、1-3、2-4、3-4、4-5、5-6，从 1 开始，邻居按数字序</h3>
+<table><tr><th>时间</th><th>动作</th><th>递归栈</th><th>已记录的</th></tr>
+<tr><td>1</td><td class="l">进入 1</td><td class="mono">1</td><td>d[1]=1</td></tr>
+<tr><td>2</td><td class="l">进入 2</td><td class="mono">1 2</td><td>d[2]=2</td></tr>
+<tr><td>3</td><td class="l">进入 4</td><td class="mono">1 2 4</td><td>d[4]=3</td></tr>
+<tr><td>4</td><td class="l">进入 3</td><td class="mono">1 2 4 3</td><td>d[3]=4</td></tr>
+<tr><td>5</td><td class="l">3 的邻居（1、4）都访问过 → 离开 3</td><td class="mono">1 2 4</td><td>f[3]=5</td></tr>
+<tr><td>6</td><td class="l">进入 5</td><td class="mono">1 2 4 5</td><td>d[5]=6</td></tr>
+<tr><td>7</td><td class="l">进入 6</td><td class="mono">1 2 4 5 6</td><td>d[6]=7</td></tr>
+<tr><td>8</td><td class="l">6 没有新邻居 → 离开 6</td><td class="mono">1 2 4 5</td><td>f[6]=8</td></tr>
+<tr><td>9</td><td class="l">离开 5</td><td class="mono">1 2 4</td><td>f[5]=9</td></tr>
+<tr><td>10</td><td class="l">离开 4</td><td class="mono">1 2</td><td>f[4]=10</td></tr>
+<tr><td>11</td><td class="l">离开 2（1、4 都访问过）</td><td class="mono">1</td><td>f[2]=11</td></tr>
+<tr><td>12</td><td class="l">离开 1</td><td class="mono">—</td><td>f[1]=12</td></tr></table>
+<div class="warn">易错：把 f 当成「发现时间」写；f(2)=11 不是因为 2 编号大，而是它最后才回溯出来。记住：<b>先进入后离开，离开一定比进入晚</b>。</div>
+<details><summary>自测：这张图的 f(4) 是多少？</summary><p>10。4 在 2 之后、5 之前离开：6 出（8）→ 5 出（9）→ 4 出（10）。</p></details>
+</div>
+
+<div class="card">
+<h2>2. Prim 遇到同权怎么办</h2>
+<div class="rule">每次选「跨切」的最轻边；<b>权重相同按顶点字母序</b>（题目若说按边名，就按边名）。加进来的是顶点，顺序写顶点。</div>
+<h3>例子：三角形 A-B 1、B-C 2、A-C 2，从 A 开始</h3>
+<table><tr><th>步</th><th>树里已有</th><th>跨切候选</th><th>选</th></tr>
+<tr><td>1</td><td>A</td><td>A-B 1、A-C 2</td><td>B（1 最小）</td></tr>
+<tr><td>2</td><td>A B</td><td>B-C 2、A-C 2</td><td>C（同权 → 字母序 C）</td></tr>
+<tr><td>3</td><td>A B C</td><td>没有新点</td><td>结束，总权重 3</td></tr></table>
+<div class="warn">易错：以为「先从 A 出发，所以第二个一定是 B」。B 是第一个，第二个是 C。另外 Kruskal 同权按边名字母序，两种算法的 tie-break 规则不一样。</div>
+<details><summary>自测：如果再加一条 B-C 权重 2、A-C 权重 3，第二步选谁？</summary><p>还是 C：跨切候选是 B-C 2、A-C 3 → 选 2（B-C），加入的点是 C。</p></details>
+</div>
+
+<div class="card">
+<h2>3. 负权为什么不能用 Dijkstra</h2>
+<div class="rule">Dijkstra 每轮把「当前最小」的点<b>定死</b>，前提是以后不可能更小 —— 只有在所有边非负时才成立。有负权就用 Bellman–Ford（V−1 轮）。</div>
+<h3>反例：s→a 2、s→b 3、b→a −2</h3>
+<table><tr><th>轮</th><th>dist</th><th>动作</th></tr>
+<tr><td>初始</td><td class="mono">s=0, a=∞, b=∞</td><td>—</td></tr>
+<tr><td>1</td><td class="mono">s=0, a=2, b=3</td><td>从 s 松弛两条边</td></tr>
+<tr><td>2</td><td class="mono">s=0, <span class="hl">a=2</span>, b=3</td><td>取最小未定点 a=2，<b>定死</b></td></tr>
+<tr><td>3</td><td class="mono">s=0, a=2, b=3</td><td>取 b=3；从 b 松 a：3+(−2)=1 &lt; 2，但 a 已定死，改不了</td></tr>
+<tr><td>结果</td><td class="mono">d(a)=2</td><td>真值是 1（s→b→a）→ 错</td></tr></table>
+<div class="warn">易错：只记「负权用 BF」不够，要能写出这个反例（考试常问「举一个 Dijkstra 出错的例子」）。另外：负权<b>无负环</b>也不影响这条结论。</div>
+<details><summary>自测：BF 跑这张图要几轮？</summary><p>V=3 → 2 轮；第 3 轮如果还能变小就说明有负环。</p></details>
+</div>
+
+<div class="card">
+<h2>4. π 数组怎么手算</h2>
+<div class="rule">π[i] = 模式串 P[0..i] 里「最长的、既是真前缀又是真后缀」的长度。<b>真</b> = 不能等于整个串。π[0] 永远 0。</div>
+<h3>手算三步：k 是当前已匹配的前缀长度</h3>
+<ol><li>P[i] 和 P[k] 相等 → k 加一，π[i]=k。</li>
+<li>不等 → k = π[k−1]，再比；k=0 还比不了 → π[i]=0。</li></ol>
+<h3>例 1：aabaa</h3>
+<table><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><td>P</td><td>a</td><td>a</td><td>b</td><td>a</td><td>a</td></tr>
+<tr><td>π</td><td>0</td><td>1</td><td>0</td><td>1</td><td>2</td></tr></table>
+<p>逐位：a→0；aa 首尾 a→1；aab 首 a 尾 b 不同→0；aaba 首尾 a→1；aabaa 首尾 aa→2。</p>
+<h3>例 2：abacaba → <span class="mono">0,0,1,0,1,2,3</span></h3>
+<h3>例 3：aabaab → <span class="mono">0,1,0,1,2,3</span></h3>
+<div class="warn">易错：把 π 写成「位置」而不是「长度」；忘记「真」前缀（整个串不能算）；回退时用 π[k−1] 而不是 π[k]。</div>
+<details><summary>自测：π(ababaca) = ?</summary><p>0,0,1,2,3,0,1。</p></details>
+</div>
+
+<div class="card">
+<h2>5. Johnson（跳过的那块，只要一句）</h2>
+<div class="rule"><b>稀疏图 + 有负权边 + 要全对最短路</b> → 先 Bellman–Ford 算 h[v]，把每条边重标成 w′(u,v) = w(u,v) + h[u] − h[v] ≥ 0，再对每个点跑 Dijkstra。</div>
+<p>视频：<a href="../files/johnson.mp4">本地完整版（剑桥 Damon Wischik，13:42，720P，可直接播）</a> · <a href="https://www.bilibili.com/video/BV1KS4y1q7Kc">B 站董晓（未登录只有 3 分钟试看）</a> · <a href="https://www.youtube.com/watch?v=EmSmaW-ud6A">MIT 6.006（跳 13:55 / 47:07）</a></p>
+<h3>用上面的负权例子走一遍</h3>
+<p>先加超级源 q（0 权连每点），从 q 跑 BF：h[q]=0，h[s]=0，h[b]=0，h[a]=<b>−2</b>（b→a 是 −2，把 a 拉下来）。</p>
+<table><tr><th>边</th><th>原权重</th><th>w′ = w + h[u] − h[v]</th></tr>
+<tr><td>s→a</td><td>2</td><td>2 + 0 − (−2) = 4</td></tr>
+<tr><td>s→b</td><td>3</td><td>3 + 0 − 0 = 3</td></tr>
+<tr><td>b→a</td><td>−2</td><td>−2 + 0 − (−2) = 0</td></tr></table>
+<p>重标后全非负，跑 Dijkstra 得 d′(s,a)=3、d′(s,b)=3；还原 d(u,v)=d′+h[v]−h[u]：a = 3−2 = 1，b = 3。完整动画见 <a href="../pages/johnson.html">Johnson 动画</a>。</p>
+<div class="warn">易错：Johnson 不是「另一个 Dijkstra」，它的价值就在「重标 + 逐点 Dijkstra」；复杂度 O(VE + V·E log V)。</div>
+<details><summary>自测：什么情况用 Johnson，什么情况用 Floyd？</summary><p>稀疏 + 负权 → Johnson；稠密（V 小）或要一次拿到全部距离矩阵 → Floyd O(V³)。</p></details>
+</div>
+
+<div class="card">
+<h2>考前 6 行（照这个顺序回忆）</h2>
+<ol>
+<li>DFS：d 进 f 出，离开比进入晚；f 最大的那个是根。</li>
+<li>Prim：同权按顶点字母；Kruskal 同权按边名。</li>
+<li>负权 → Bellman–Ford；Dijkstra 会定死错值。</li>
+<li>π 是「长度」，真前缀真后缀，回退 π[k−1]。</li>
+<li>Floyd 的 k 最外层；Johnson = BF 重标 + 逐点 Dijkstra。</li>
+<li>贪心：最优子结构 + 贪心选择；活动选择按结束时间。</li>
+</ol></div>
+
+</div></body></html>

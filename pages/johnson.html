@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Johnson 动画 · 重标 + Dijkstra</title>
+<style>
+body{margin:0;background:#0f1720;color:#e8eef5;font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:20px;margin:0 0 6px}
+.sub{color:#93a4b5;font-size:13px;margin-bottom:12px}
+.stage{background:#17222e;border:1px solid #243343;border-radius:14px;padding:12px;margin:12px 0}
+svg{width:100%;height:auto;max-height:430px}
+.log{background:#0d1620;border:1px solid #243343;border-radius:10px;padding:10px 12px;font-size:14px;min-height:64px;margin-top:10px;line-height:1.7}
+.log b{color:#3ea6ff}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ctrl button{background:#3ea6ff;color:#04203a;border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14.5px}
+.ctrl button.ghost{background:#243343;color:#e8eef5}
+.ctrl button:disabled{opacity:.4}
+.step{color:#93a4b5;font-size:13px;margin-left:auto}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #243343;padding:6px 8px;text-align:center}
+th{background:#1d2a37;color:#cfe6ff}
+.card{background:#17222e;border:1px solid #243343;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.8px;color:#cfdbe8}
+.card b{color:#cfe6ff}
+code{background:#0d1620;border-radius:4px;padding:1px 5px;color:#cfe6ff}
+.warn{background:#1e1a14;border-left:4px solid #f2b14a;padding:8px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/lessons.html">错题讲解</a><a href="../pages/johnson.html">Johnson 动画</a><a href="../pages/wprim.html">w′ 逐数字</a><a href="../pages/cheatsheet.html">考前清单 B</a><a href="../mini.html">诊断小测</a></div>
+<div class="wrap">
+<h1>Johnson 动画：把负权「洗掉」再跑 Dijkstra</h1>
+<div class="sub">3 个点的小图，7 步看完。所有数字都按 Bellman–Ford / 重标公式手算核对过。</div>
+
+<div class="stage">
+<svg viewBox="0 0 900 400" id="g">
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#7c8ea3"/></marker>
+  </defs>
+  <g id="nodeQ" style="display:none">
+    <circle cx="450" cy="52" r="26" fill="#1b3049" stroke="#3ea6ff" stroke-width="2"/>
+    <text x="450" y="58" fill="#cfe6ff" font-size="17" text-anchor="middle" font-family="monospace">q</text>
+    <text x="450" y="22" fill="#93a4b5" font-size="12" text-anchor="middle">超级源（0 权连每点）</text>
+  </g>
+  <line id="edgeQS" x1="428" y1="72" x2="212" y2="176" stroke="#3b5268" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <text id="wQS" x="305" y="112" fill="#93a4b5" font-size="13" font-family="monospace" text-anchor="middle">0</text>
+  <path id="edgeQA" d="M 462 74 C 600 130 560 250 472 292" fill="none" stroke="#3b5268" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <text id="wQA" x="588" y="196" fill="#93a4b5" font-size="13" font-family="monospace" text-anchor="middle">0</text>
+  <line id="edgeQB" x1="472" y1="72" x2="688" y2="176" stroke="#3b5268" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <text id="wQB" x="596" y="112" fill="#93a4b5" font-size="13" font-family="monospace" text-anchor="middle">0</text>
+
+  <circle cx="180" cy="200" r="28" fill="#22344a" stroke="#7c8ea3" stroke-width="2"/>
+  <text x="180" y="207" fill="#e8eef5" font-size="17" text-anchor="middle" font-family="monospace">s</text>
+  <circle cx="720" cy="200" r="28" fill="#22344a" stroke="#7c8ea3" stroke-width="2"/>
+  <text x="720" y="207" fill="#e8eef5" font-size="17" text-anchor="middle" font-family="monospace">b</text>
+  <circle cx="450" cy="320" r="28" fill="#22344a" stroke="#7c8ea3" stroke-width="2"/>
+  <text x="450" y="327" fill="#e8eef5" font-size="17" text-anchor="middle" font-family="monospace">a</text>
+
+  <line x1="208" y1="200" x2="688" y2="200" stroke="#7c8ea3" stroke-width="2" marker-end="url(#ar)"/>
+  <text id="wSB" x="380" y="190" fill="#cfe6ff" font-size="14" font-family="monospace" text-anchor="middle">3</text>
+  <line x1="696" y1="218" x2="478" y2="306" stroke="#7c8ea3" stroke-width="2" marker-end="url(#ar)"/>
+  <text id="wBA" x="600" y="278" fill="#f2b14a" font-size="14" font-family="monospace" text-anchor="middle">−2</text>
+  <line x1="208" y1="214" x2="422" y2="306" stroke="#7c8ea3" stroke-width="2" marker-end="url(#ar)"/>
+  <text id="wSA" x="300" y="272" fill="#cfe6ff" font-size="14" font-family="monospace" text-anchor="middle">2</text>
+
+  <text id="hLabel" x="450" y="385" fill="#93a4b5" font-size="13" text-anchor="middle"></text>
+</svg>
+<div class="log" id="log"></div>
+<div class="ctrl">
+  <button id="prev" class="ghost">上一步</button>
+  <button id="next">下一步</button>
+  <button id="reset" class="ghost">重置</button>
+  <span class="step" id="stepText"></span>
+</div>
+</div>
+
+<div class="card">
+  <b>一句话</b>：Johnson 不是新算法，是「Bellman–Ford 算势能 h + 重标权重 + 每个点跑一次 Dijkstra」。适用：<b>稀疏图 + 有负权边 + 要全对最短路</b>；复杂度 O(VE + V·E log V)，比 V 次 Bellman–Ford 快，稠密图才用 Floyd。
+  <div class="warn">为什么重标不改变最短路？对固定的 u→v，每条路径都恰好加上 h[u]−h[v]（中间的 h 一正一负相消），所以「哪条最短」不变，只是数字平移。</div>
+</div>
+
+<div class="card">
+  <b>w′ 是怎么来的（三步，视频里 8.4.2 的证明就是第二步）</b>
+  <p>① <b>d<sub>v</sub> 是什么</b>：加超级源 q（0 权连到每个点），从 q 跑一遍 Bellman–Ford，<b>d<sub>v</sub> = q 到 v 的最短距离</b>。不是编出来的数，是算出来的（也叫势能 h(v)）。</p>
+  <p>② <b>为什么 w′ 一定非负</b>：最短距离满足三角不等式 <code>d<sub>v</sub> ≤ d<sub>u</sub> + w(u,v)</code>——不然「先到 u 再走这条边」会比 d<sub>v</sub> 更短，矛盾。移项就得到 <code>w′(u,v) = w(u,v) + d<sub>u</sub> − d<sub>v</sub> ≥ 0</code>。</p>
+  <p>③ <b>为什么最短路径不变</b>：一条 u→v 的路径，每条边都加了「d<sub>前</sub> − d<sub>后</sub>」，整条路求和时中间的 d 一正一负全消掉，只剩 <code>d<sub>u</sub> − d<sub>v</sub></code>——<b>跟走哪条路无关</b>。所有 u→v 路径一起平移同一个数，谁最短当然不变。</p>
+  <p>所以还原时反向操作：<code>d(u,v) = d′(u,v) − d<sub>u</sub> + d<sub>v</sub></code>。</p>
+  <p>想看每个数字具体怎么算（BF 逐轮、每条边代入、Dijkstra 每步）：<a href="../pages/wprim.html">w′ 逐数字推导</a>。</p>
+  <div class="warn">记住这三句就能答题：d 是 q 出发的最短路；w′ = w + d_u − d_v ≥ 0（三角不等式）；路径求和望远镜相消，只差常数。</div>
+</div>
+
+<div class="card">
+  <b>逐步账本</b>
+  <table id="tab"><tr><th>步</th><th>动作</th><th>结果</th></tr></table>
+</div>
+</div>
+
+<script>
+var frames = [
+  {q:false, w:{sa:'2', sb:'3', ba:'−2'}, h:'',
+   msg:'原图 3 条边：s→a 2、s→b 3、b→a <b>−2</b>。有负权，Dijkstra 会把 a 定死成 2，真值是 1（s→b→a）——所以不能直接用。',
+   row:['0','原图','d(a)=2（错，真值 1）']},
+  {q:true, w:{sa:'2', sb:'3', ba:'−2'}, h:'',
+   msg:'第 1 步：加<b>超级源 q</b>，q 到每个点一条 <b>0 权</b>边（虚线）。它只用来算势能，不改变原图任何一条最短路。',
+   row:['1','加超级源 q','q→s / q→a / q→b 都是 0']},
+  {q:true, w:{sa:'2', sb:'3', ba:'−2'}, h:'h[q]=0, h[s]=0, h[b]=0, h[a]=−2',
+   msg:'第 2 步：从 q 跑 <b>Bellman–Ford</b>。先全被 0 边置 0，然后 b→a 是 <b>−2</b>，把 h[a] 拉到 <b>−2</b>。这就是势能：h[a]=−2。',
+   row:['2','BF 算势能','h[s]=0, h[b]=0, h[a]=−2']},
+  {q:true, w:{sa:'4', sb:'3', ba:'0'}, h:'h[q]=0, h[s]=0, h[b]=0, h[a]=−2',
+   msg:'第 3 步：<b>重标</b> w′ = w + h[u] − h[v]。s→a：2+0−(−2)=<b>4</b>；s→b：3+0−0=3；b→a：−2+0−(−2)=<b>0</b>。全变成非负了。',
+   row:['3','重标边权','s→a 4, s→b 3, b→a 0（全非负）']},
+  {q:true, w:{sa:'4', sb:'3', ba:'0'}, h:'重标后全非负，可以跑 Dijkstra',
+   msg:'第 4 步：在重标图上从 s 跑 <b>Dijkstra</b>：d′(s,b)=3，d′(s,a)=3（走 s→b→a，3+0）。',
+   row:['4','Dijkstra（重标图）','d′(s,a)=3, d′(s,b)=3']},
+  {q:true, w:{sa:'4', sb:'3', ba:'0'}, h:'还原：d(u,v) = d′(u,v) + h[v] − h[u]',
+   msg:'第 5 步：<b>还原</b>。a：3 + (−2) − 0 = <b>1</b>；b：3 + 0 − 0 = 3。和真值一致。',
+   row:['5','还原距离','d(s,a)=1, d(s,b)=3']},
+  {q:true, w:{sa:'4', sb:'3', ba:'0'}, h:'每个起点重复一遍 = 全对最短路',
+   msg:'收尾：对每个起点重复第 4–5 步，就得到全对最短路。Johnson = <b>先洗掉负权，再让 Dijkstra 干活</b>。',
+   row:['6','重复 V 次','O(VE + V·E log V)']}
+];
+
+var i = 0;
+var m = /^#(\d+)$/.exec(location.hash || '');
+if (m) { i = Math.min(frames.length - 1, Math.max(0, parseInt(m[1], 10))); }
+var tab = document.getElementById('tab');
+function paint(){
+  var f = frames[i];
+  document.getElementById('g').setAttribute('viewBox', f.q ? '0 0 900 400' : '0 150 900 210');
+  document.getElementById('nodeQ').style.display = f.q ? '' : 'none';
+  ['edgeQS','edgeQA','edgeQB','wQS','wQA','wQB'].forEach(function(id){
+    document.getElementById(id).style.display = f.q ? '' : 'none';
+  });
+  document.getElementById('wSA').textContent = f.w.sa;
+  document.getElementById('wSB').textContent = f.w.sb;
+  document.getElementById('wBA').textContent = f.w.ba;
+  document.getElementById('wBA').setAttribute('fill', i >= 3 ? '#39c07f' : '#f2b14a');
+  document.getElementById('wSA').setAttribute('fill', i >= 3 ? '#39c07f' : '#cfe6ff');
+  document.getElementById('hLabel').textContent = f.h;
+  document.getElementById('log').innerHTML = f.msg;
+  document.getElementById('stepText').textContent = (i+1) + ' / ' + frames.length;
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = i === frames.length-1;
+  var html = '<tr><th>步</th><th>动作</th><th>结果</th></tr>';
+  for (var k = 0; k <= i; k++){
+    var r = frames[k].row;
+    html += '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+  }
+  tab.innerHTML = html;
+}
+document.getElementById('next').onclick = function(){ if(i < frames.length-1){ i++; paint(); } };
+document.getElementById('prev').onclick = function(){ if(i > 0){ i--; paint(); } };
+document.getElementById('reset').onclick = function(){ i = 0; paint(); };
+paint();
+</script>
+</body></html>

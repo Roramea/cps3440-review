@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CPS3440 概念释义 + 题目表达</title>
+<style>
+body{margin:0;background:#f4f6fb;font-family:"Microsoft YaHei",Segoe UI,sans-serif;color:#1f2430}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 20px 40px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.toolbar input{flex:1;min-width:220px;padding:10px 12px;border:1px solid #cfd8ea;border-radius:9px;font-size:14px}
+.chip{border:0;background:#e6edfb;color:#2f5fd0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+.chip.on{background:#2f5fd0;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;padding:13px 15px;box-shadow:0 2px 9px #0000000d;border-left:4px solid #2f5fd0}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .zh{color:#5b6478;font-size:12.5px;margin-bottom:6px}
+.card p{margin:5px 0;font-size:13px;line-height:1.6}
+.card .ask{color:#1b5e20;background:#eef8ee;border-radius:7px;padding:5px 7px;font-size:12.5px}
+.card .trap{color:#8a4b00;background:#fff6e8;border-radius:7px;padding:5px 7px;font-size:12.5px}
+.phrase{background:#fff;border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 9px #0000000d}
+.phrase h2{font-size:15px;margin:0 0 8px;color:#1d2b4f}
+.phrase ul{margin:0;padding-left:18px}
+.phrase li{font-size:13px;line-height:1.7}
+.hidden{display:none}
+.count{color:#6b748a;font-size:12.5px;margin:4px 0 10px}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}.nav a{color:#2f5fd0;text-decoration:none}</style></head><body><div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/concepts.html">词典</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS Q1</a><a href="../pages/dfs2.html">DFS Q1+Q2</a><a href="../pages/edges.html">数边 / 边的类型</a></div>
+<header><h1>CPS3440 概念释义 + 题目表达</h1>
+<p>英文术语 → 中文 → 一句话解释 → 题目里怎么问 → 易错点。可以搜英文或中文。</p></header>
+<div class="wrap">
+<div class="phrase"><h2>先看懂题目的说法</h2><ul>
+<li><b>Complete the table</b>：填表，不是写代码。</li>
+<li><b>Show calculation</b>：写出代入数字的过程，不能只给结果。</li>
+<li><b>Give the order</b>：给顺序（发现顺序、出队顺序、加边顺序）。</li>
+<li><b>List / name</b>：列出边、点或步骤，不需要解释。</li>
+<li><b>In alphabetical order</b>：邻居/入度 0 的点按字母序处理；并列时用它。</li>
+<li><b>Justify / explain</b>：写一句理由，不能只给答案。</li>
+<li><b>Define / what is</b>：给定义，不是举例。</li>
+<li><b>Compare</b>：说相同点和不同点（如 Prim vs Kruskal）。</li>
+<li><b>Assume / given</b>：题目给的前提，后面的计算必须用它。</li>
+</ul></div>
+<div class="toolbar">
+<input id="q" placeholder="搜术语，例如 relax、完成时间、MST、π">
+<button class="chip on" data-t="全部">全部</button>
+<button class="chip" data-t="基础">基础</button>
+<button class="chip" data-t="图">图</button>
+<button class="chip" data-t="遍历">遍历</button>
+<button class="chip" data-t="MST">MST</button>
+<button class="chip" data-t="最短路">最短路</button>
+<button class="chip" data-t="字符串">字符串</button>
+<button class="chip" data-t="排序">排序/堆</button>
+<button class="chip" data-t="DP">DP/贪心</button>
+</div>
+<div class="count" id="count"></div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const DATA = [{"topic": "基础", "en": "asymptotic notation", "zh": "渐近记号（O / Ω / Θ）", "plain": "描述 n 很大时增长的量级；O 上界、Ω 下界、Θ 紧界。", "ask": "「give the asymptotic order」= 写 Θ(...)，不是写具体数字。", "trap": "O 只是上界，不代表紧；Θ 才是紧界。"}, {"topic": "基础", "en": "best / worst / average case", "zh": "最好 / 最坏 / 平均情况", "plain": "同一个算法在不同输入上的代价；考试默认问最坏。", "ask": "「worst-case running time」= 最坏时间复杂度。", "trap": "平均情况常要概率假设，题目没给就别自己假设。"}, {"topic": "基础", "en": "recurrence relation", "zh": "递归式", "plain": "把 T(n) 写成更小规模的 T 加非递归代价，如 T(n)=2T(n/2)+n。", "ask": "「solve the recurrence」= 解出 Θ。", "trap": "先写 a、b、f(n)，再套主定理。"}, {"topic": "基础", "en": "divide and conquer", "zh": "分治", "plain": "把问题分成子问题，递归解决，再合并。", "ask": "「divide / conquer / combine」三步骤。", "trap": "分治不一定更快，要看合并代价。"}, {"topic": "基础", "en": "master theorem", "zh": "主定理", "plain": "解 T(n)=aT(n/b)+f(n) 的三情形公式。", "ask": "「which case of the master theorem」= 说明情形 1/2/3。", "trap": "先算 log_b a，再和 f(n) 的指数比；差 log 不算多项式差。"}, {"topic": "基础", "en": "in-place", "zh": "原地", "plain": "只用 O(1) 额外空间的算法。", "ask": "「in-place?」= 是否原地。", "trap": "递归栈也算空间，别只看数组。"}, {"topic": "基础", "en": "stable sort", "zh": "稳定排序", "plain": "相等元素排序后保持原来的相对顺序。", "ask": "「which sort is stable」= 归并、计数、插入通常稳定。", "trap": "快排、堆排、选择排序通常不稳定。"}, {"topic": "基础", "en": "comparison sort", "zh": "比较排序", "plain": "只通过比较元素大小来排序。", "ask": "「lower bound」= 比较排序下界 Ω(n log n)。", "trap": "计数排序不是比较排序，能线性。"}, {"topic": "图", "en": "vertex / edge", "zh": "顶点 / 边", "plain": "图由点和连接点的边组成。", "ask": "「V」= 点数，「E」= 边数。", "trap": "有向边 u→v 和 v→u 不是同一条。"}, {"topic": "图", "en": "directed / undirected", "zh": "有向 / 无向", "plain": "边有没有方向。", "ask": "箭头 = 有向；没有箭头 = 无向。", "trap": "无向图 DFS 只有树边和回边。"}, {"topic": "图", "en": "degree / in-degree / out-degree", "zh": "度 / 入度 / 出度", "plain": "无向图看度数；有向图分入边数和出边数。", "ask": "「sum of degrees」= 2|E|。", "trap": "入度之和 = 出度之和 = |E|。"}, {"topic": "图", "en": "path / simple path", "zh": "路径 / 简单路径", "plain": "一串相邻的点；简单路径不重复点。", "ask": "「shortest path」默认边数或边权最小。", "trap": "路径可以重复点，简单路径不行。"}, {"topic": "图", "en": "cycle", "zh": "环", "plain": "首尾相连、不重复中间点的路径。", "ask": "「contains a cycle?」= 有没有环。", "trap": "有向图用 DFS 回边判环；无向图回边也判环。"}, {"topic": "图", "en": "connected", "zh": "连通", "plain": "任意两点之间都有路径。", "ask": "「connected components」= 连通分量个数。", "trap": "有向图要分「强连通」和「弱连通」。"}, {"topic": "图", "en": "DAG", "zh": "有向无环图", "plain": "有向且没有环的图。", "ask": "「topological order exists?」= 是不是 DAG。", "trap": "DAG 一定有拓扑序，有环一定没有。"}, {"topic": "图", "en": "adjacency list / matrix", "zh": "邻接表 / 邻接矩阵", "plain": "存图两种方式：表省空间，矩阵查边 O(1)。", "ask": "「space」= 表 O(V+E)，矩阵 O(V²)。", "trap": "BFS/DFS 用邻接表是 O(V+E)。"}, {"topic": "图", "en": "weight", "zh": "权", "plain": "边上的数字，表示代价/距离。", "ask": "「weighted graph」= 带权图。", "trap": "无权图默认每条边权为 1。"}, {"topic": "图", "en": "spanning tree", "zh": "生成树", "plain": "包含所有点、恰好 V−1 条边、连通的子图。", "ask": "「spanning tree」= 生成树，不是最短路树。", "trap": "生成树不唯一；MST 是权值和最小的那棵。"}, {"topic": "图", "en": "cut", "zh": "割", "plain": "把点集分成 S 和 V−S 两半。", "ask": "「crossing the cut」= 横跨割的边。", "trap": "割分的是点，不是边。"}, {"topic": "图", "en": "safe edge", "zh": "安全边", "plain": "加入后仍能扩展成某棵 MST 的边。", "ask": "「which edge is safe」= 割上最小横跨边。", "trap": "最小横跨边一定安全，但不一定唯一。"}, {"topic": "遍历", "en": "BFS", "zh": "广度优先搜索", "plain": "一层一层扩展，用队列。", "ask": "「give the queue order」= 写出队顺序。", "trap": "BFS 的 d 是边数/层数，源点 0。"}, {"topic": "遍历", "en": "DFS", "zh": "深度优先搜索", "plain": "一条路走到底，再回溯，用递归或栈。", "ask": "「give discovery/finish times」= 填 d/f 表。", "trap": "DFS 的 d 是进入，f 是离开，都是时间戳。"}, {"topic": "遍历", "en": "discovery time d", "zh": "发现时间", "plain": "第一次访问这个点的时刻，进入时 time+1。", "ask": "表中 d 行；「when is u discovered」。", "trap": "d 不是层数，是时间戳。"}, {"topic": "遍历", "en": "finish time f", "zh": "完成时间", "plain": "这个点的所有后代都走完、准备返回父节点时，time+1。", "ask": "表中 f 行；「when does u finish」。", "trap": "叶子 f=d+1；父的 f 大于所有孩子。"}, {"topic": "遍历", "en": "tree edge", "zh": "树边", "plain": "DFS/BFS 中真正发现新点的边。", "ask": "「tree edges」= 列出这些边。", "trap": "树边构成 DFS/BFS 树，数量 = V−1（连通图）。"}, {"topic": "遍历", "en": "back edge", "zh": "回边", "plain": "指向祖先的边；有回边 = 有环。", "ask": "「back edge」= 指出哪些边是回边。", "trap": "无向图只有树边和回边。"}, {"topic": "遍历", "en": "forward edge", "zh": "前向边", "plain": "有向图中指向后代、但不是树边的边。", "ask": "「forward edge」= 前向边。", "trap": "无向图没有前向边。"}, {"topic": "遍历", "en": "cross edge", "zh": "交叉边", "plain": "有向图中指向已完成的、非祖先也非后代的点。", "ask": "「cross edge」= 交叉边。", "trap": "无向图没有交叉边。"}, {"topic": "遍历", "en": "topological sort", "zh": "拓扑排序", "plain": "把 DAG 排成线性序，所有边从前指向后。", "ask": "「give a topological order」= 给一个合法顺序。", "trap": "有环就没有拓扑序。"}, {"topic": "遍历", "en": "Kahn's algorithm", "zh": "卡恩算法", "plain": "每次取入度 0 的点，删掉它的出边。", "ask": "「in-degree method」= 入度法。", "trap": "同层多个入度 0 的点，题目会说按字母序还是任意。"}, {"topic": "MST", "en": "minimum spanning tree (MST)", "zh": "最小生成树", "plain": "权值和最小的生成树。", "ask": "「MST weight」= 总权。", "trap": "MST 不一定唯一；边权全不同才唯一。"}, {"topic": "MST", "en": "Prim", "zh": "普里姆", "plain": "从起点开始，每次把离当前树最近的点加进来。", "ask": "「key/π table」= 填最小边权和父节点。", "trap": "key 是到树的最小边权，不是到源点的最短路。"}, {"topic": "MST", "en": "Kruskal", "zh": "克鲁斯卡尔", "plain": "所有边按权排序，从小到大加，成环跳过。", "ask": "「order of edges added」= 写加边顺序。", "trap": "用并查集判环；加到 V−1 条停。"}, {"topic": "MST", "en": "key[v]", "zh": "键值", "plain": "Prim 中，v 到当前树的最小边权，是数字。", "ask": "表中 key 行。", "trap": "不是路径列表，也不是最短路。"}, {"topic": "MST", "en": "π[v] (parent)", "zh": "父节点 / 前驱", "plain": "记录是谁把 v 连进来的。", "ask": "表中 π 行。", "trap": "DFS、Prim、最短路里的 π 含义不同，看上下文。"}, {"topic": "MST", "en": "union-find", "zh": "并查集", "plain": "支持「找根」和「合并」，用来判环。", "ask": "「disjoint set」= 并查集。", "trap": "Kruskal 里两端同根就跳过。"}, {"topic": "MST", "en": "cut property", "zh": "割性质", "plain": "对任意割，最小横跨边一定属于某棵 MST。", "ask": "「why is this edge safe」= 用割性质解释。", "trap": "是「某棵」不是「唯一那棵」。"}, {"topic": "MST", "en": "cycle property", "zh": "环性质", "plain": "环上权最大的边一定不在 MST。", "ask": "「which edge can be excluded」= 环上最大边。", "trap": "只在所有边权不同时直接唯一排除。"}, {"topic": "最短路", "en": "shortest path", "zh": "最短路径", "plain": "从源点到目标权值和最小的路径。", "ask": "「dist[v]」= 最短距离。", "trap": "无权图用 BFS；有负权不能用 Dijkstra。"}, {"topic": "最短路", "en": "relaxation", "zh": "松弛", "plain": "if dist[v] > dist[u]+w(u,v)，就更新 dist[v] 和 π[v]。", "ask": "「relax edge」= 做一次松弛。", "trap": "不满足条件就不改，别硬更新。"}, {"topic": "最短路", "en": "Dijkstra", "zh": "迪杰斯特拉", "plain": "每次选当前 dist 最小的未定点，松弛它的出边。", "ask": "「dist/π table」= 填最终距离和前驱。", "trap": "边权必须非负。"}, {"topic": "最短路", "en": "Bellman-Ford", "zh": "贝尔曼-福特", "plain": "所有边重复松弛 V−1 轮。", "ask": "「detect negative cycle」= 第 V 轮还能松弛。", "trap": "能处理负权，但比 Dijkstra 慢。"}, {"topic": "最短路", "en": "negative cycle", "zh": "负权环", "plain": "环的总权为负；绕一圈更短。", "ask": "「shortest path undefined」= 可达负环时无有限最短路。", "trap": "负权边不等于负权环。"}, {"topic": "最短路", "en": "Floyd-Warshall", "zh": "弗洛伊德", "plain": "三重循环，求所有点对最短路。", "ask": "「all-pairs shortest paths」= 所有点对。", "trap": "O(V³)，能处理负权但不能有负环。"}, {"topic": "字符串", "en": "string matching", "zh": "字符串匹配", "plain": "在文本 T 中找模式 P。", "ask": "「find all occurrences」= 找所有出现位置。", "trap": "n=|T|，m=|P|。"}, {"topic": "字符串", "en": "prefix function π", "zh": "前缀函数", "plain": "π[i] = P[0..i] 的最长「相等真前缀=真后缀」长度。", "ask": "「compute the π table」= 填 π 数组。", "trap": "是真前缀/真后缀，不能等于整个串。"}, {"topic": "字符串", "en": "proper prefix / suffix", "zh": "真前缀 / 真后缀", "plain": "不包括整个串本身的前缀/后缀。", "ask": "「proper」= 去掉整体。", "trap": "π[0] 通常是 0。"}, {"topic": "字符串", "en": "Rabin-Karp", "zh": "拉宾-卡普", "plain": "用滚动哈希比较窗口。", "ask": "「rolling hash」= 滚动哈希。", "trap": "哈希相等还要逐字符确认，防碰撞。"}, {"topic": "字符串", "en": "hash collision", "zh": "哈希冲突", "plain": "不同子串哈希相同。", "ask": "「worst case」= 冲突多时退化 O(nm)。", "trap": "平均 O(n+m)，最坏 O(nm)。"}, {"topic": "排序", "en": "heap", "zh": "堆", "plain": "完全二叉树，父节点 ≥ 或 ≤ 子节点。", "ask": "「max-heap property」= 父 ≥ 子。", "trap": "堆不是排序数组，只有堆顶最值确定。"}, {"topic": "排序", "en": "heapify", "zh": "堆化", "plain": "让一个节点下沉到满足堆性质。", "ask": "「MAX-HEAPIFY」= 下沉。", "trap": "O(log n)。"}, {"topic": "排序", "en": "build-max-heap", "zh": "建堆", "plain": "从最后一个非叶节点往前 heapify。", "ask": "「why O(n)」= 求和证明。", "trap": "不是 O(n log n)。"}, {"topic": "排序", "en": "counting sort", "zh": "计数排序", "plain": "统计每个值出现次数，再前缀和回填。", "ask": "「stable?」= 从后往前回填才稳定。", "trap": "O(n+k)，k 是值域。"}, {"topic": "排序", "en": "quicksort / partition", "zh": "快排 / 划分", "plain": "选 pivot，把小的放左、大的放右，再递归。", "ask": "「show the array after partition」= 写划分结果。", "trap": "最坏 O(n²)，平均 O(n log n)。"}, {"topic": "排序", "en": "merge sort", "zh": "归并排序", "plain": "分成两半，递归排序，再合并。", "ask": "「merge step」= 写合并过程。", "trap": "稳定，O(n log n)，需要额外空间。"}, {"topic": "DP", "en": "dynamic programming", "zh": "动态规划", "plain": "把子问题答案存表，避免重复计算。", "ask": "「fill the DP table」= 填表。", "trap": "先写状态定义和转移式。"}, {"topic": "DP", "en": "optimal substructure", "zh": "最优子结构", "plain": "最优解由子问题的最优解组成。", "ask": "「why DP works」= 答最优子结构。", "trap": "贪心也需要它。"}, {"topic": "DP", "en": "overlapping subproblems", "zh": "重叠子问题", "plain": "不同分支重复算同一个子问题。", "ask": "「why memoize」= 因为有重叠。", "trap": "分治通常子问题不重叠。"}, {"topic": "DP", "en": "0/1 knapsack", "zh": "0/1 背包", "plain": "每件物品拿或不拿，容量有限。", "ask": "「DP table」= 行物品、列容量。", "trap": "不能按单位价值贪心。"}, {"topic": "DP", "en": "LCS", "zh": "最长公共子序列", "plain": "两个串的最长公共子序列（可不连续）。", "ask": "「fill the LCS table」= 填 m×n 表。", "trap": "子串要求连续，子序列不要求。"}, {"topic": "DP", "en": "edit distance", "zh": "编辑距离", "plain": "插入/删除/替换的最少次数。", "ask": "「minimum operations」= 三种操作。", "trap": "替换和对角线有关。"}, {"topic": "贪心", "en": "greedy choice property", "zh": "贪心选择性质", "plain": "局部最优选择能导向全局最优。", "ask": "「why greedy works」= 答这两条。", "trap": "没有它就只能 DP。"}, {"topic": "贪心", "en": "activity selection", "zh": "活动选择", "plain": "按结束时间最早贪心选不冲突活动。", "ask": "「which activity first」= 最早结束。", "trap": "按开始时间或时长贪心会错。"}, {"topic": "遍历", "en": "d[v] / d[u]", "zh": "某个点的发现时间", "plain": "d[x] 是第一次访问顶点 x 的时刻。u 是当前正在处理的点，v 是它的邻居；d[u]、d[v] 就是这两点的发现时间。", "ask": "表里的 d 行；比较 d[u] 和 d[v] 判断边的类型。", "trap": "d 是时间戳，不是层数；DFS 源点 d=1，BFS 源点 d=0。"}, {"topic": "遍历", "en": "f[v] / f[u]", "zh": "某个点的完成时间", "plain": "f[x] 是 x 的所有后代都走完、离开 x 的时刻。u 是当前点，v 是邻居；f[u]、f[v] 就是这两点的完成时间。", "ask": "表里的 f 行；判断谁是祖先。", "trap": "f 是时间戳；叶子 f=d+1，父的 f 大于所有孩子。"}];
+let topic='全部', kw='';
+function render(){
+  const g=document.getElementById('grid'); g.innerHTML='';
+  const list=DATA.filter(x=> (topic==='全部'||x.topic===topic) && ((x.en+' '+x.zh+' '+x.plain+' '+x.ask).toLowerCase().includes(kw.toLowerCase())));
+  document.getElementById('count').textContent='共 '+list.length+' 条';
+  for(const x of list){
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML='<h3>'+x.en+'</h3><div class="zh">'+x.zh+'</div><p>'+x.plain+'</p><p class="ask">题目里：'+x.ask+'</p>'+(x.trap?'<p class="trap">易错：'+x.trap+'</p>':'');
+    g.appendChild(d);
+  }
+}
+document.getElementById('q').addEventListener('input',e=>{kw=e.target.value;render();});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');topic=c.dataset.t;render();});
+render();
+</script>
+</body></html>
+

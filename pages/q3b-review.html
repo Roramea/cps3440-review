@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz3-B 精讲 · 你的错在哪</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2430;font-family:"Microsoft YaHei",Segoe UI,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 20px 48px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:17px;margin:0 0 8px;color:#1d2b4f}
+.card h3{font-size:14.5px;margin:14px 0 6px;color:#2f4a7a}
+.card p,.card li{font-size:14px;line-height:1.85}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:6px 8px;font-size:13px;text-align:center}
+th{background:#eef3fb}
+td.l{text-align:left}
+.rule{background:#eef5ff;border-left:4px solid #2f6fed;padding:9px 12px;border-radius:6px;font-size:14px;margin:6px 0 10px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+.ok{background:#eefaf3;border-left:4px solid #2f9e6a;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+.bad{background:#fdeeee;border-left:4px solid #c0392b;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+.mono{font-family:Consolas,monospace}
+.score{font-size:30px;font-weight:800;color:#1d2b4f}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/q3b-review.html">Quiz3-B 精讲</a><a href="../quiz3b.html">重做 Quiz3-B</a><a href="../pages/lessons.html">错题讲解</a><a href="../pages/cheatsheet.html">考前清单 B</a></div>
+<header><h1>Quiz3-B 精讲：你错在哪</h1><p>按你 22:20 交的卷（48.8 / 100，用时 25 分 10 秒）逐题拆。所有正确值都由脚本算过。</p></header>
+<div class="wrap">
+
+<div class="card">
+<h2>先说结论：你会什么、缺什么</h2>
+<p><b>已经会的</b>：Q7 Prim 全对（7/7）；所有 π（前驱）全对——说明图结构你看懂了；选择题 6/10。</p>
+<p><b>真正缺的三块</b>：① DFS 的「时间轴」——什么时候才能写 f；② BFS 的 d（你在 BFS 题里填了 DFS 的数）；③ 拓扑序取法 + 四个概念（BFS 的 d、拓扑取 f 最大、Kruskal 用并查集、forward edge 定义）。</p>
+<div class="warn">另外一处是我的题没写清：DFS 的 d 到底从 0 还是从 1 开始。课件/CLRS 是 <b>从 1 开始</b>，本卷按 1 算；你要是习惯 0 开始，整套会差 1——这部分不怪你，下次我在题干里写明。</div>
+</div>
+
+<div class="card">
+<h2>1. DFS 的时间轴（Q1 错 10 空）</h2>
+<div class="rule">规则只有三条：进入一个点写 <b>d = 当前时间 + 1</b>；有没访问过的邻居就继续往下；<b>所有邻居都处理完</b>，才写 <b>f = 当前时间 + 1</b>，然后退回上一层。</div>
+<p>你的 trace 是：A(0) → B(1) → D(2) → E(3) → F(4)，然后 F 关、E 关、D 关、B 关、<b>A 在 9 就关了</b>，之后才出现 C(10)。</p>
+<div class="bad">问题就在这：A 有两条出边 B 和 C，只要 C 还没访问，A 就不能关。所以 A 的 f 必须是全图最后一个（12），不可能是 9。</div>
+<p>正确的一条时间轴（从 1 开始）：</p>
+<table><tr><th>时间</th><th>动作</th><th>栈</th></tr>
+<tr><td>1</td><td class="l">进 A，d[A]=1</td><td class="mono">A</td></tr>
+<tr><td>2</td><td class="l">进 B，d[B]=2</td><td class="mono">A B</td></tr>
+<tr><td>3</td><td class="l">进 D，d[D]=3</td><td class="mono">A B D</td></tr>
+<tr><td>4</td><td class="l">进 E，d[E]=4</td><td class="mono">A B D E</td></tr>
+<tr><td>5</td><td class="l">进 F，d[F]=5</td><td class="mono">A B D E F</td></tr>
+<tr><td>6</td><td class="l">F 没有新邻居 → f[F]=6</td><td class="mono">A B D E</td></tr>
+<tr><td>7</td><td class="l">E 的新邻居都走完 → f[E]=7</td><td class="mono">A B D</td></tr>
+<tr><td>8</td><td class="l">D 的新邻居都走完 → f[D]=8</td><td class="mono">A B</td></tr>
+<tr><td>9</td><td class="l">B 只剩已访问的 D → f[B]=9</td><td class="mono">A</td></tr>
+<tr><td>10</td><td class="l">回到 A，走第二条边进 C，d[C]=10</td><td class="mono">A C</td></tr>
+<tr><td>11</td><td class="l">C 指向的 D 已访问 → f[C]=11</td><td class="mono">A</td></tr>
+<tr><td>12</td><td class="l">A 的所有出边走完 → f[A]=12</td><td class="mono">—</td></tr></table>
+<div class="ok">记一句：<b>祖先的 d 最小、f 最大</b>；f 是你「离开」的时间，不是「进去 + 固定步数」。</div>
+</div>
+
+<div class="card">
+<h2>2. 无向图的树边 / 回边（Q2 错 14 空）</h2>
+<p>无向图 DFS 里只有两种边：<b>树边</b>（发现新点时走过的那条）和<b>回边</b>（其余所有边）。所以只要看「3 是谁发现的」：</p>
+<table><tr><th>点</th><th>被谁发现</th><th>边</th></tr>
+<tr><td>2</td><td>1</td><td>树边 1-2</td></tr>
+<tr><td>4</td><td>2</td><td>树边 2-4</td></tr>
+<tr><td>3</td><td><b>4</b></td><td>树边 4-3（写 3-4 也行）</td></tr>
+<tr><td>5</td><td>4</td><td>树边 4-5</td></tr>
+<tr><td>6</td><td>5</td><td>树边 5-6</td></tr></table>
+<p>剩下的边只有 1-3，它是<b>回边</b>（3 指向祖先 1）。你写的 3-4 不是回边，它是树边的同一条（4 发现 3）。</p>
+<div class="warn">判断法：边的两端在 DFS 树里是父子 → 树边；一端是另一端的祖先 → 回边；无向图没有别的类型。</div>
+</div>
+
+<div class="card">
+<h2>3. BFS 的 d 是「层数」，不是时间（Q3 错 4 空、Q5 错 4 空）</h2>
+<p>你 Q3 填的是 C=3、D=8、E=4、F=9 ——这些是 DFS 的时间戳，不是 BFS 的距离。BFS 只看层：</p>
+<table><tr><th>层</th><th>点</th><th>d</th></tr>
+<tr><td>0</td><td>A</td><td class="mono">0</td></tr>
+<tr><td>1</td><td>B、C</td><td class="mono">1</td></tr>
+<tr><td>2</td><td>D（B 的邻居）、E（C 的邻居）</td><td class="mono">2</td></tr>
+<tr><td>3</td><td>F（D 或 E 的邻居）</td><td class="mono">3</td></tr></table>
+<div class="ok">你的 π 全对：B←A、C←A、D←B、E←C、F←D。π 对了说明路径你找得到，只是把 d 当成了 DFS 时间。BFS 的 d = 走几条边，0 起算。</div>
+</div>
+
+<div class="card">
+<h2>4. 拓扑排序：取 f 最大的（Q6）</h2>
+<p>Q6 的完成时间：f[1]=10，f[4]=9，f[2]=7，f[3]=6，f[5]=5。按 f 从大到小 → <b>1, 4, 2, 3, 5</b>。</p>
+<p>你写 1,2,4,3,5，是按 Kahn（数字小的先出）排的——那是另一种算法，题目要求的是「DFS 完成时间倒序」，所以 4 要排在 2 前面。</p>
+<div class="warn">两种拓扑排序别混：Kahn 看入度；DFS 法看 f 倒序。题目说哪种就用哪种。</div>
+</div>
+
+<div class="card">
+<h2>5. 四个选择题（Q8 错 4 题）</h2>
+<ul>
+<li><b>BFS 的 d</b>：是「从起点到 v 的边数」，不是度数。度数是你连了几条边，跟距离无关。</li>
+<li><b>拓扑取法</b>：按 DFS 完成时间 <b>f 从大到小</b>，不是 d。</li>
+<li><b>Kruskal 判环</b>：用<b>并查集</b>（union–find），不是邻接矩阵——矩阵判环是 O(V) 一条边，整棵树就炸了。</li>
+<li><b>forward edge</b>：指向<b>后代</b>的非树边叫前向边；指向<b>祖先</b>的才叫回边。你答反了。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>下次做这类题的 5 步自检</h2>
+<ol>
+<li>先写 d：进一个点就 +1，别跳号；整张图 d 是 1..n 的某个排列（从 1 开始时）。</li>
+<li>f 只在「所有邻居处理完」时写；根的 f 一定是最大值 2n。</li>
+<li>写完看区间：子树的 [d,f] 必须整段包在父节点的 [d,f] 里，嵌套不交叉。</li>
+<li>BFS 题先画层：0 层起点，1 层邻居，2 层邻居的邻居……d 就是层号。</li>
+<li>树边/回边：先标「谁发现谁」，剩下的边在无向图里全是回边。</li>
+</ol>
+<div class="ok">按这 5 步重做一遍 Quiz3-B，Q1/Q2/Q4 应该能翻过来；BFS 和拓扑是纯概念，看一眼就会。</div>
+</div>
+
+</div></body></html>

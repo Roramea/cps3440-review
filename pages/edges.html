@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CPS3440 数边 & 边的类型</title>
+<style>
+body{margin:0;background:#f4f6fb;font-family:"Microsoft YaHei",Segoe UI,sans-serif;color:#1f2430}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 20px 40px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:12px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:16px;margin:0 0 8px;color:#1d2b4f}
+.card p,.card li{font-size:13.5px;line-height:1.75}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:7px 9px;font-size:13px;text-align:left}
+th{background:#eef3fb}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+.legend span{display:inline-block;margin-right:16px;font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.k{background:#333}.b{background:#1565c0}.r{background:#d32f2f}.o{background:#e08a00}
+.note{background:#fff8e8;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13px}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}.nav a{color:#2f5fd0;text-decoration:none}.btns{display:flex;gap:8px;margin-top:8px;align-items:center}.btns button{border:0;border-radius:8px;padding:8px 14px;background:#2f6fed;color:#fff;cursor:pointer;font-size:13px}.btns button.ghost{background:#e8eefc;color:#2f6fed}.btns button:disabled{opacity:.45}.cnt{color:#666;font-size:12.5px;margin-left:6px}.log{background:#0f172a;color:#d6e2ff;border-radius:9px;padding:10px 12px;font-family:Consolas,monospace;font-size:13px;min-height:54px;margin-top:8px;white-space:pre-wrap}
+
+/* mobile-fix: 图形自适应 + 窄屏堆叠 */
+svg{max-width:100%;height:auto}
+.left{flex:1 1 520px;min-width:0;max-width:100%;overflow-x:auto}
+.right{flex:1 1 320px;min-width:0}
+.wrap,.cols{flex-wrap:wrap}
+@media(max-width:900px){
+  .wrap,.cols{flex-direction:column}
+  .left,.right{width:100%;min-width:0}
+}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/concepts.html">词典</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS Q1</a><a href="../pages/dfs2.html">DFS Q1+Q2</a><a href="../pages/edges.html">数边 / 边的类型</a></div>
+<header><h1>数边 & 边的类型</h1><p>四类边齐全的例子 + 用 d/f 判断类型 + 数边公式。</p></header>
+<div class="wrap">
+<div class="card"><h2>0. 先认符号（d[u]、f[u] 到底是什么）</h2>
+<ul>
+<li><b>u、v</b>：两个顶点。u 是当前正在处理的点，v 是它的邻居或边的另一端。</li>
+<li><b>d[x]</b>：顶点 x 的<b>发现时间</b>，第一次访问 x 的时刻；DFS 从 1 开始，BFS 从 0 开始。</li>
+<li><b>f[x]</b>：顶点 x 的<b>完成时间</b>，x 的所有后代都走完、离开 x 的时刻。</li>
+<li><b>d[u]、d[v]</b>：当前点 u 和邻居 v 的发现时间；<b>f[u]、f[v]</b> 同理。</li>
+<li><b>π[x]</b> 父节点/前驱；<b>key[x]</b> Prim 最小边权；<b>dist[x]</b> 最短路距离；<b>w(u,v)</b> 边权；<b>V</b> 点数、<b>E</b> 边数。</li>
+</ul></div>
+<div class="card"><h2>1. 数边的基本公式</h2>
+<div class="grid"><div><ul>
+<li>无向简单图最多：<code>n(n−1)/2</code></li>
+<li>有向简单图最多：<code>n(n−1)</code></li>
+<li>握手定理：<code>Σdeg(v) = 2E</code></li>
+<li>有向图：<code>Σin = Σout = E</code></li>
+<li>树：<code>E = V − 1</code>；森林：<code>E = V − C</code></li>
+</ul></div><div><ul>
+<li>完全图 K<sub>n</sub>：<code>n(n−1)/2</code> 条边</li>
+<li>二分图最多：<code>n²/4</code> 条边</li>
+<li>DFS/BFS 树边：连通图 <code>V−1</code> 条</li>
+<li>MST：<code>V−1</code> 条；Kruskal 加到 V−1 停</li>
+<li>自环算 1 条边，但度数贡献 2</li>
+</ul></div></div>
+<div class="note">先确认：有向/无向、是否简单图、有没有自环/重边。条件不同，公式不同。</div></div>
+
+<div class="card"><h2>2. 从邻接表/矩阵数边</h2><ul>
+<li>无向图邻接表：每条边出现两次，<b>总条目 ÷ 2 = E</b>。</li>
+<li>有向图邻接表：每条边出现一次，<b>总条目 = E</b>。</li>
+<li>邻接矩阵：无向图数上三角非零；有向图数全部非零。</li>
+<li>无向图第 i 行和 = deg(i)；有向图行和 = outdeg，列和 = indeg。</li>
+</ul></div>
+
+<div class="card"><h2>3. 四类边齐全的例子（有向图）</h2>
+<div class="legend"><span><i class="dot k"></i>tree 树边</span><span><i class="dot b"></i>forward 前向边</span><span><i class="dot r"></i>back 回边</span><span><i class="dot o"></i>cross 交叉边</span></div>
+<div class="grid"><div><svg viewBox="0 0 820 640" width="780" height="608"><defs><marker id="ark" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker><marker id="arb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1565c0"/></marker><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#d32f2f"/></marker><marker id="aro" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#e08a00"/></marker></defs><line id="eAB" x1="379" y1="78" x2="236" y2="198" stroke="#333" stroke-width="3" stroke-dasharray="" marker-end="url(#ark)" opacity="0.15"/><line id="eBC" x1="210" y1="248" x2="210" y2="356" stroke="#333" stroke-width="3" stroke-dasharray="" marker-end="url(#ark)" opacity="0.15"/><line id="eCD" x1="232" y1="407" x2="373" y2="519" stroke="#333" stroke-width="3" stroke-dasharray="" marker-end="url(#ark)" opacity="0.15"/><line id="eAE" x1="421" y1="78" x2="604" y2="238" stroke="#333" stroke-width="3" stroke-dasharray="" marker-end="url(#ark)" opacity="0.15"/><line id="eAD" x1="400" y1="88" x2="400" y2="506" stroke="#1565c0" stroke-width="3" stroke-dasharray="7,4" marker-end="url(#arb)" opacity="0.15"/><line id="eDB" x1="386" y1="516" x2="227" y2="249" stroke="#d32f2f" stroke-width="3" stroke-dasharray="" marker-end="url(#arr)" opacity="0.15"/><line id="eEC" x1="603" y1="268" x2="242" y2="380" stroke="#e08a00" stroke-width="3" stroke-dasharray="2,4" marker-end="url(#aro)" opacity="0.15"/><circle cx="400" cy="60" r="27" fill="#fff" stroke="#333" stroke-width="2"/><text x="400" y="66" text-anchor="middle" font-size="21" font-family="Segoe UI">A</text><text x="346" y="52" font-size="13" fill="#1565c0" font-family="Consolas">d=1</text><text x="430" y="66" font-size="13" fill="#2e7d32" font-family="Consolas">f=10</text><circle cx="210" cy="220" r="27" fill="#fff" stroke="#333" stroke-width="2"/><text x="210" y="226" text-anchor="middle" font-size="21" font-family="Segoe UI">B</text><text x="156" y="212" font-size="13" fill="#1565c0" font-family="Consolas">d=2</text><text x="240" y="226" font-size="13" fill="#2e7d32" font-family="Consolas">f=7</text><circle cx="210" cy="390" r="27" fill="#fff" stroke="#333" stroke-width="2"/><text x="210" y="396" text-anchor="middle" font-size="21" font-family="Segoe UI">C</text><text x="156" y="382" font-size="13" fill="#1565c0" font-family="Consolas">d=3</text><text x="240" y="396" font-size="13" fill="#2e7d32" font-family="Consolas">f=6</text><circle cx="400" cy="540" r="27" fill="#fff" stroke="#333" stroke-width="2"/><text x="400" y="546" text-anchor="middle" font-size="21" font-family="Segoe UI">D</text><text x="346" y="532" font-size="13" fill="#1565c0" font-family="Consolas">d=4</text><text x="430" y="546" font-size="13" fill="#2e7d32" font-family="Consolas">f=5</text><circle cx="630" cy="260" r="27" fill="#fff" stroke="#333" stroke-width="2"/><text x="630" y="266" text-anchor="middle" font-size="21" font-family="Segoe UI">E</text><text x="576" y="252" font-size="13" fill="#1565c0" font-family="Consolas">d=8</text><text x="660" y="266" font-size="13" fill="#2e7d32" font-family="Consolas">f=9</text></svg><div class="btns"><button id="eNext">下一步</button><button class="ghost" id="ePrev">上一步</button><button class="ghost" id="eReset">重置</button><span class="cnt" id="eCnt"></span></div><div class="log" id="eLog">点「下一步」，按时间顺序看每条边怎么被分类。</div></div><div>
+<ul>
+<li><b>tree</b>：A-B、B-C、C-D、A-E（发现新点）</li>
+<li><b>back</b>：D→B（B 还在栈上，是 D 的祖先）</li>
+<li><b>forward</b>：A→D（D 是 A 的后代，已完成，但不是树边）</li>
+<li><b>cross</b>：E→C（C 已完成，且不是 E 的祖先）</li>
+</ul>
+<p><b>数边：</b>5 个点、7 条边 = 4 tree + 1 forward + 1 back + 1 cross。</p>
+</div></div>
+</div>
+
+<div class="card"><h2>4. 时间线：f 和边的类型怎么排</h2>
+<table><tr><th>time</th><th>事件</th><th>此时看到的边</th></tr>
+<tr><td>1</td><td>进入 A，dA=1</td><td>—</td></tr>
+<tr><td>2</td><td>进入 B，dB=2</td><td>A→B 是 tree</td></tr>
+<tr><td>3</td><td>进入 C，dC=3</td><td>B→C 是 tree</td></tr>
+<tr><td>4</td><td>进入 D，dD=4</td><td>C→D 是 tree</td></tr>
+<tr><td>5</td><td>D 看 D→B：B 还在栈上</td><td>D→B 是 <b>back</b>；离开 D，fD=5</td></tr>
+<tr><td>6</td><td>离开 C，fC=6</td><td>—</td></tr>
+<tr><td>7</td><td>离开 B，fB=7；回到 A，A 看 A→D</td><td>A→D 是 <b>forward</b>（D 已完成且是后代）</td></tr>
+<tr><td>8</td><td>进入 E，dE=8</td><td>A→E 是 tree</td></tr>
+<tr><td>9</td><td>E 看 E→C：C 已完成，不是祖先</td><td>E→C 是 <b>cross</b>；离开 E，fE=9</td></tr>
+<tr><td>10</td><td>离开 A，fA=10</td><td>—</td></tr>
+</table>
+<p class="note">顺序关键：B、C、D 是一条链，D 先完成（f5），再 C（f6）、B（f7）；A→D 在 B 退完后才被看到，所以是 forward；E 最后才开始，看到已完成的 C，所以是 cross。</p>
+</div>
+
+<div class="card"><h2>5. 用 d/f 判断边的类型</h2>
+<table><tr><th>条件</th><th>类型</th><th>含义</th></tr>
+<tr><td><code>d[u] &lt; d[v] &lt; f[v] &lt; f[u]</code></td><td>tree 或 forward</td><td>v 在 u 的子树里；π[v]=u 是 tree，否则 forward</td></tr>
+<tr><td><code>d[v] &lt; d[u] &lt; f[u] &lt; f[v]</code></td><td>back</td><td>v 是 u 的祖先</td></tr>
+<tr><td><code>d[v] &lt; f[v] &lt; d[u] &lt; f[u]</code></td><td>cross</td><td>v 已完成，且不是 u 的祖先</td></tr>
+</table>
+<p class="note">口诀：区间“包住”是后代（tree/forward）；“被包住”是祖先（back）；“完全在左边”是 cross。</p>
+</div>
+
+<div class="card"><h2>6. 常见问法</h2><ul>
+<li>“How many edges does K<sub>n</sub> have?” → n(n−1)/2。</li>
+<li>“A tree with 10 vertices has how many edges?” → 9。</li>
+<li>“How many back edges?” → 无向连通图：E − (V−1)。</li>
+<li>“How many tree edges in DFS?” → 连通图 V−1；森林 V−C。</li>
+<li>“Given adjacency list, find E” → 无向总条目/2；有向总条目。</li>
+</ul></div>
+</div><script>
+const ESTEPS=[
+ {t:1, e:null, s:'1 进入 A → dA=1'},
+ {t:2, e:'AB', s:'2 A→B：B 未访问 → tree'},
+ {t:3, e:'BC', s:'3 B→C：C 未访问 → tree'},
+ {t:4, e:'CD', s:'4 C→D：D 未访问 → tree'},
+ {t:5, e:'DB', s:'5 D→B：B 还在栈上（祖先）→ back；D 出，fD=5'},
+ {t:6, e:null, s:'6 C 出，fC=6'},
+ {t:7, e:'AD', s:'7 B 出 fB=7；回 A，A→D：D 已完成且是后代 → forward'},
+ {t:8, e:'AE', s:'8 进入 E → dE=8；A→E 是 tree'},
+ {t:9, e:'EC', s:'9 E→C：C 已完成、不是祖先 → cross；E 出，fE=9'},
+ {t:10, e:null, s:'10 A 出，fA=10'}
+];
+let ei=0;
+function eRender(k){
+  document.querySelectorAll('[id^="e"]').forEach(el=>{ if(el.tagName==='line') el.setAttribute('opacity','0.15'); });
+  for(let x=0;x<=k;x++){ const st=ESTEPS[x]; if(st.e){ const el=document.getElementById('e'+st.e); if(el) el.setAttribute('opacity','1'); } }
+  document.getElementById('eLog').textContent=ESTEPS[k].s;
+  document.getElementById('ePrev').disabled=k<=0; document.getElementById('eNext').disabled=k>=ESTEPS.length-1;
+  document.getElementById('eCnt').textContent=(k+1)+' / '+ESTEPS.length;
+}
+document.getElementById('eNext').onclick=()=>{ if(ei<ESTEPS.length-1){ei++;eRender(ei);} };
+document.getElementById('ePrev').onclick=()=>{ if(ei>0){ei--;eRender(ei);} };
+document.getElementById('eReset').onclick=()=>{ ei=0; eRender(0); };
+eRender(0);
+</script>
+
+</body></html>
+

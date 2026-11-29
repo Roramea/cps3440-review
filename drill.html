@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 无限刷题机</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#243343;--ink:#e8eef5;--dim:#93a4b5;--accent:#3ea6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:14px 12px 110px}
+header{position:sticky;top:0;z-index:9;background:#0f1720f2;padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}.sub{color:var(--dim);font-size:12.8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chip{background:#1d2a37;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#cfe6ff}
+button{background:var(--accent);color:#04203a;border:0;border-radius:9px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.ghost{background:#243343;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.q h2{font-size:15.5px;margin:0 0 6px;color:#cfe6ff}
+.hint{color:var(--dim);font-size:12.8px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px;text-align:center;font-size:13.5px}
+th{background:#1d2a37;color:#cfe6ff}
+td input{width:64px;background:#0d1620;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-align:center;padding:5px;font-family:ui-monospace,Consolas,monospace}
+input.txt{width:100%;background:#0d1620;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+label.opt{display:flex;gap:8px;background:#1d2a37;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:14px}
+label.opt.sel{border-color:var(--accent)}
+.fig{background:#0d1620;border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0}
+.fig svg{width:100%;height:auto;display:block}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0f1720ee;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:center}
+.foot .count{color:var(--dim);font-size:13px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.rc{background:#131e28;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.8px}
+.rc.bad{border-color:#5a3a1f;background:#1e1a14}
+.hist{margin-top:8px;font-size:13.2px;color:#cfdbe8}
+.hist table td,.hist table th{font-size:12.5px;padding:5px}
+.tag{display:inline-block;background:#1b3049;color:#cfe6ff;border-radius:6px;padding:1px 7px;font-size:12px;margin-right:6px}
+.zh{display:none;color:#93a4b5;font-size:12.8px;margin-top:4px;line-height:1.7}
+body.showzh .zh{display:block}
+</style></head><body>
+<div class="wrap">
+<header>
+  <h1>无限刷题机 · DFS / BFS / 拓扑 / Prim</h1>
+  <div class="sub">English practice. New set = fresh random graph; grading and history stay in this browser.</div>
+  <div class="row">
+    <span class="chip" id="genNo">Set 1</span>
+    <span class="chip" id="seedTag">seed —</span>
+    <button class="ghost" id="newBtn">New set</button>
+    <button class="ghost" id="sameBtn">Redo this set</button>
+    <button class="ghost" id="zhBtn">中文：关</button>
+    <span class="chip" id="bestTag">Best —</span>
+  </div>
+</header>
+
+<div id="quiz"></div>
+
+<div class="res" id="done" style="display:none"><b>结果</b><p id="doneText"></p><div id="resDetail"></div></div>
+
+<div class="q" id="historyCard">
+  <h2>History (stored in this browser)</h2>
+  <p class="hint">Every submission records time, seed, score and mistakes; keeps the latest 200.</p>
+  <div id="histBox" class="hist"></div>
+  <div class="row"><button class="ghost" id="exportBtn">Export mistakes JSON</button><button class="ghost" id="clearBtn">Clear history</button></div>
+</div>
+
+</div>
+<div class="foot"><span class="count" id="cnt">0 blank</span><button id="btn">Submit</button></div>
+
+<script>
+/* ---------------- 随机与图 ---------------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+var rng, SEED, GEN;
+
+function hasEdge(E,a,b){return E.some(function(e){return e[0]===a&&e[1]===b})}
+function buildDirected(r){
+  var n=6, E=[];
+  for(var i=1;i<n;i++){ var p=Math.floor(r()*i); E.push([p,i]); }
+  for(var a=0;a<n;a++) for(var b=a+1;b<n;b++){ if(!hasEdge(E,a,b) && r()<0.30) E.push([a,b]); }
+  return E;
+}
+function adjOf(E,n){
+  var adj=[]; for(var i=0;i<n;i++) adj.push([]);
+  E.forEach(function(e){ adj[e[0]].push(e[1]); });
+  adj.forEach(function(l){ l.sort(function(a,b){return a-b}); });
+  return adj;
+}
+function dfsRun(E,n,start){
+  var adj=adjOf(E,n), t=0, d=[], f=[], par=[], seen=[];
+  for(var i=0;i<n;i++){ d[i]=0; f[i]=0; par[i]='-'; }
+  (function go(u){
+    d[u]=++t;
+    adj[u].forEach(function(v){
+      if(!d[v]){ par[v]=u; go(v); }
+    });
+    f[u]=++t;
+  })(start);
+  return {d:d,f:f,par:par};
+}
+function bfsRun(E,n,start){
+  var adj=adjOf(E,n), d=[], par=[], seen=[], q=[start];
+  for(var i=0;i<n;i++){ d[i]=-1; par[i]='-'; }
+  d[start]=0; seen[start]=1;
+  while(q.length){
+    var nq=[], u=q.shift();
+    adj[u].forEach(function(v){ if(!seen[v]){ seen[v]=1; d[v]=d[u]+1; par[v]=u; nq.push(v); } });
+    q=q.concat(nq);
+  }
+  return {d:d,par:par};
+}
+function buildWeighted(r){
+  var n=6, E=[];
+  for(var i=1;i<n;i++){ var p=Math.floor(r()*i); E.push([p,i,1+Math.floor(r()*9)]); }
+  for(var a=0;a<n;a++) for(var b=a+1;b<n;b++){
+    if(!E.some(function(e){return (e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)}) && r()<0.35) E.push([a,b,1+Math.floor(r()*9)]);
+  }
+  return E;
+}
+function primRun(E,n,start){
+  var inTree=[], par=[], key=[], total=0, order=[];
+  for(var i=0;i<n;i++){ inTree[i]=0; par[i]='-'; key[i]=Infinity; }
+  key[start]=0;
+  for(var step=0;step<n;step++){
+    var u=-1;
+    for(var i=0;i<n;i++) if(!inTree[i] && (u<0 || key[i]<key[u] || (key[i]===key[u] && i<u))) u=i;
+    if(u<0) break;
+    inTree[u]=1; total+=key[u]; if(u!==start) order.push(u);
+    E.forEach(function(e){
+      var a=e[0],b=e[1],w=e[2], v=null;
+      if(a===u) v=b; else if(b===u) v=a;
+      if(v!==null && !inTree[v] && (w<key[v] || (w===key[v] && (par[v]==='-' || u<par[v])))){ key[v]=w; par[v]=u; }
+    });
+  }
+  return {par:par,total:total,order:order};
+}
+
+/* ---------------- 题目生成 ---------------- */
+var LAB="ABCDEF";
+function makeSet(seed){
+  rng=mulberry32(seed); SEED=seed;
+  var E=buildDirected(rng), n=6;
+  var dfs=dfsRun(E,n,0), bfs=bfsRun(E,n,0);
+  var order=[]; for(var i=0;i<n;i++) order.push(i);
+  order.sort(function(a,b){ return dfs.f[b]-dfs.f[a]; });
+  var W=buildWeighted(rng);
+  var pr=primRun(W,n,0);
+  var mcqBank=[
+    {s:"BFS 里 d(v) 表示什么？",o:["从起点到 v 的边数","v 的度数","v 的完成时间","v 的层号×2"],a:"从起点到 v 的边数"},
+    {s:"无向图 DFS 会出现哪几类边？",o:["树边和回边","树边和前向边","前向边和交叉边","四种都有"],a:"树边和回边"},
+    {s:"按 DFS 完成时间做拓扑排序，取法？",o:["f 从大到小","f 从小到大","d 从大到小","d 从小到大"],a:"f 从大到小"},
+    {s:"Prim 的正确性依据？",o:["割性质","三角不等式","握手定理","抽屉原理"],a:"割性质"},
+    {s:"Kruskal 判环用什么？",o:["并查集","优先队列","栈","邻接矩阵"],a:"并查集"},
+    {s:"有向图里指向后代的非树边叫？",o:["前向边 forward edge","回边 back edge","交叉边 cross edge","树边"],a:"前向边 forward edge"},
+    {s:"邻接表下 BFS/DFS 的复杂度？",o:["O(V+E)","O(V·E)","O(E log V)","O(V²)"],a:"O(V+E)"},
+    {s:"Prim 用二叉堆的复杂度？",o:["O(E log V)","O(V+E)","O(V³)","O(E log E)"],a:"O(E log V)"},
+    {s:"拓扑排序存在的充要条件？",o:["图是 DAG","图连通","边权非负","入度都 ≤1"],a:"图是 DAG"},
+    {s:"DFS 里 f(v) 的含义？",o:["v 所有邻居处理完、离开 v 的时间","v 被发现的时间","v 的度数","v 的层号"],a:"v 所有邻居处理完、离开 v 的时间"}
+  ];
+  var picked=[]; while(picked.length<2){ var k=Math.floor(rng()*mcqBank.length); if(picked.indexOf(k)<0) picked.push(k); }
+  return {E:E,dfs:dfs,bfs:bfs,order:order,W:W,prim:pr,mcq:picked,seed:seed};
+}
+
+/* ---------------- 渲染 ---------------- */
+function svgGraph(nodes, edges, directed, weights, w, h){
+  var s='<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">';
+  if(directed) s+='<defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#7c8ea3"/></marker></defs>';
+  edges.forEach(function(e){
+    var p1=nodes[e[0]], p2=nodes[e[1]], wt=e[2];
+    var dx=p2[0]-p1[0], dy=p2[1]-p1[1], L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L, r=18;
+    var x1=p1[0]+ux*r, y1=p1[1]+uy*r, x2=p2[0]-ux*(r+(directed?6:0)), y2=p2[1]-uy*(r+(directed?6:0));
+    s+='<line x1="'+x1.toFixed(0)+'" y1="'+y1.toFixed(0)+'" x2="'+x2.toFixed(0)+'" y2="'+y2.toFixed(0)+'" stroke="#5d7a99" stroke-width="2"'+(directed?' marker-end="url(#ah)"':'')+'/>';
+    if(wt!=null){
+      var mx=(p1[0]+p2[0])/2, my=(p1[1]+p2[1])/2;
+      s+='<rect x="'+(mx-15)+'" y="'+(my-9)+'" width="30" height="18" rx="4" fill="#0f1720"/>';
+      s+='<text x="'+mx+'" y="'+(my+5)+'" fill="#cfe6ff" font-size="13" text-anchor="middle" font-family="monospace">'+wt+'</text>';
+    }
+  });
+  nodes.forEach(function(p,i){
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="18" fill="#22344a" stroke="#7c8ea3" stroke-width="2"/>';
+    s+='<text x="'+p[0]+'" y="'+(p[1]+5)+'" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" font-family="monospace">'+LAB[i]+'</text>';
+  });
+  return s+'</svg>';
+}
+
+function render(set){
+  var n=6, mg=document.getElementById('quiz');
+  var pos=[[360,50],[170,150],[550,150],[360,250],[360,340],[560,390]];
+  var edgesD = set.E.map(function(e){return [e[0],e[1]]});
+  var posP=[[110,200],[250,90],[420,60],[260,320],[430,200],[560,350]];
+  var edgesP = set.W.map(function(e){return [e[0],e[1],e[2]]});
+  var html='';
+  html+='<div class="q"><h2>Q1 · BFS (25 pts)</h2><p class="hint">Run BFS from A; neighbours are visited in alphabetical order. Fill d (number of edges, d(A)=0) and π (predecessor, "-" for A). π = the vertex that <b>first discovers</b> it; within a layer the queue order decides.</p><div class="zh">从 A 开始 BFS，邻居按字母序。d 是边数（A=0），π 是前驱（A 写 -）。π 判法：谁第一次发现它，谁就是父；同层按队列顺序。</div>';
+  html+='<div class="fig">'+svgGraph(pos, edgesD, true, false, 720, 430)+'</div>';
+  html+='<table><tr><th>Vertex</th><th>d</th><th>π</th></tr>';
+  for(var i=0;i<n;i++){ html+='<tr><td><b>'+LAB[i]+'</b></td><td><input name="q1_d_'+i+'"></td><td><input name="q1_p_'+i+'"></td></tr>'; }
+  html+='</table></div>';
+  html+='<div class="q"><h2>Q2 · DFS (25 pts)</h2><p class="hint">Run DFS from A; neighbours in alphabetical order; timestamps start at 1. Fill d and f.</p><div class="zh">从 A 开始 DFS，邻居按字母序，d 从 1 开始计。填 d、f。</div>';
+  html+='<table><tr><th>Vertex</th><th>d</th><th>f</th></tr>';
+  for(var i=0;i<n;i++){ html+='<tr><td><b>'+LAB[i]+'</b></td><td><input name="q2_d_'+i+'"></td><td><input name="q2_f_'+i+'"></td></tr>'; }
+  html+='</table></div>';
+  html+='<div class="q"><h2>Q3 · Topological sort (15 pts)</h2><p class="hint">Same DAG. Give the topological order obtained by reading vertices in <b>decreasing finish time f</b> (format A,B,C...).</p><div class="zh">同一张图（DAG）。按 DFS 完成时间 f 从大到小写拓扑序。</div><input class="txt" name="q3_order" placeholder="A,B,C..."></div>';
+  html+='<div class="q"><h2>Q4 · Prim (25 pts)</h2><p class="hint">Weighted undirected graph (vertices 1-6). Start from 1: fill π (parent, "-" for 1) and the total MST weight.</p><div class="zh">加权无向图（点 1-6）。从 1 开始，填每个点的 π（父节点，1 写 -）和 MST 总权重。</div><p class="hint">Kruskal practice: <a href="mst.html" style="color:#3ea6ff">MST Drill (Kruskal + Prim)</a></p>';
+  html+='<div class="fig">'+svgGraph(posP, edgesP, false, true, 720, 420).replace(/>A<\/text>/g,'>1</text>').replace(/>B<\/text>/g,'>2</text>').replace(/>C<\/text>/g,'>3</text>').replace(/>D<\/text>/g,'>4</text>').replace(/>E<\/text>/g,'>5</text>').replace(/>F<\/text>/g,'>6</text>')+'</div>';
+  html+='<table><tr><th>Vertex</th><th>π</th></tr>';
+  for(var i=0;i<n;i++){ html+='<tr><td><b>'+(i+1)+'</b></td><td><input name="q4_p_'+i+'"></td></tr>'; }
+  html+='</table><p class="hint">Total MST weight</p><input class="txt" name="q4_total"></div>';
+  html+='<div class="q"><h2>Q5 · Concept check (10 pts)</h2>';
+  set.mcq.forEach(function(k,idx){
+    var m=MCQ_EN[k];
+    html+='<div style="margin:10px 0"><b>'+(idx+1)+'.</b> '+m.s+'<div class="zh">'+m.zh+'</div>';
+    m.o.forEach(function(o,j){ html+='<label class="opt"><input type="radio" name="q5_'+idx+'" value="'+j+'"><span>'+o+'</span></label>'; });
+    html+='</div>';
+  });
+  html+='</div>';
+  mg.innerHTML=html;
+}
+
+/* ---------------- 判分 ---------------- */
+var MCQ=[
+  {s:"BFS 里 d(v) 表示什么？",o:["从起点到 v 的边数","v 的度数","v 的完成时间","v 的层号×2"],a:"从起点到 v 的边数"},
+  {s:"无向图 DFS 会出现哪几类边？",o:["树边和回边","树边和前向边","前向边和交叉边","四种都有"],a:"树边和回边"},
+  {s:"按 DFS 完成时间做拓扑排序，取法？",o:["f 从大到小","f 从小到大","d 从大到小","d 从小到大"],a:"f 从大到小"},
+  {s:"Prim 的正确性依据？",o:["割性质","三角不等式","握手定理","抽屉原理"],a:"割性质"},
+  {s:"Kruskal 判环用什么？",o:["并查集","优先队列","栈","邻接矩阵"],a:"并查集"},
+  {s:"有向图里指向后代的非树边叫？",o:["前向边 forward edge","回边 back edge","交叉边 cross edge","树边"],a:"前向边 forward edge"},
+  {s:"邻接表下 BFS/DFS 的复杂度？",o:["O(V+E)","O(V·E)","O(E log V)","O(V²)"],a:"O(V+E)"},
+  {s:"Prim 用二叉堆的复杂度？",o:["O(E log V)","O(V+E)","O(V³)","O(E log E)"],a:"O(E log V)"},
+  {s:"拓扑排序存在的充要条件？",o:["图是 DAG","图连通","边权非负","入度都 ≤1"],a:"图是 DAG"},
+  {s:"DFS 里 f(v) 的含义？",o:["v 所有邻居处理完、离开 v 的时间","v 被发现的时间","v 的度数","v 的层号"],a:"v 所有邻居处理完、离开 v 的时间"}
+];
+
+var MCQ_EN=[
+{s:"In BFS, what does d(v) represent?",o:["Number of edges from the source to v","Degree of v","Finish time of v","Layer number times 2"],a:0,zh:"从起点到 v 的边数。"},
+{s:"Which edge types appear in an undirected DFS?",o:["Tree edges and back edges","Tree edges and forward edges","Forward edges and cross edges","All four types"],a:0,zh:"无向图只有树边和回边。"},
+{s:"When sorting by DFS finish time, in which order do we read vertices?",o:["Decreasing f","Increasing f","Decreasing d","Increasing d"],a:0,zh:"完成时间 f 从大到小。"},
+{s:"Prim's algorithm is correct because of...",o:["The cut property","The triangle inequality","The handshaking lemma","The pigeonhole principle"],a:0,zh:"割性质：跨割最小边一定属于某棵 MST。"},
+{s:"Kruskal uses which structure to detect cycles?",o:["Disjoint-set (union-find)","Priority queue","Stack","Adjacency matrix"],a:0,zh:"并查集判断两端是否已连通。"},
+{s:"A non-tree edge pointing to a descendant is called...",o:["Forward edge","Back edge","Cross edge","Tree edge"],a:0,zh:"指向后代的是前向边。"},
+{s:"Time complexity of BFS/DFS with adjacency lists?",o:["O(V+E)","O(VE)","O(E log V)","O(V^2)"],a:0,zh:"每个点、每条边各处理常数次。"},
+{s:"Prim with a binary heap runs in...",o:["O(E log V)","O(V+E)","O(V^3)","O(E log E)"],a:0,zh:"每边一次 decrease-key。"},
+{s:"A topological order exists if and only if the graph is...",o:["A DAG","Connected","Non-negative weighted","With all in-degrees <= 1"],a:0,zh:"有环就没有拓扑序。"},
+{s:"In DFS, f(v) is...",o:["The time we leave v after all its neighbours are done","The discovery time of v","The degree of v","The layer of v"],a:0,zh:"所有邻居处理完、离开 v 的时间。"}
+];
+
+var current=null, answers=null, qmeta=null;
+
+function labelFor(name){
+  var LABS="ABCDEF";
+  if(name==='q3_order') return {q:'Q3 · Topological sort', t:'Topological order (decreasing finish time f)', tip:'The vertex with the largest f comes first.', zh:'拓扑序按 f 从大到小。'};
+  if(name==='q4_total') return {q:'Q4 · Prim', t:'Total MST weight', tip:'Cross off each edge after adding it; on ties use the smaller parent.', zh:'每加一条划掉；同权取父编号小的。'};
+  if(name.indexOf('q5_')===0){ var i=parseInt(name.split('_')[1],10); var it=MCQ_EN[current.mcq[i]]; return {q:'Q5 · Concept', t:it.s, tip:'Correct: '+it.o[it.a], zh:it.zh}; }
+  var m=/^q(\d)_([dfp])_(\d+)$/.exec(name);
+  if(m){
+    var qn=parseInt(m[1],10), kind=m[2], idx=parseInt(m[3],10);
+    if(qn===1 && kind==='d') return {q:'Q1 · BFS', t:'vertex '+LABS[idx]+' d (level)', tip:'d = number of edges from A; d(A)=0.', zh:'BFS 的 d 是从 A 走几条边。'};
+    if(qn===1 && kind==='p') return {q:'Q1 · BFS', t:'vertex '+LABS[idx]+' π (predecessor)', tip:'The vertex that first discovers it becomes its parent.', zh:'谁第一次发现它，谁就是父。'};
+    if(qn===2 && kind==='d') return {q:'Q2 · DFS', t:'vertex '+LABS[idx]+' d (discovery time)', tip:'Write d on entry, starting from 1.', zh:'进入时写 d，从 1 开始。'};
+    if(qn===2 && kind==='f') return {q:'Q2 · DFS', t:'vertex '+LABS[idx]+' f (finish time)', tip:'Write f only after all neighbours are done; the root has the largest f.', zh:'所有邻居处理完才写 f；根的 f 最大。'};
+    if(qn===4 && kind==='p') return {q:'Q4 · Prim', t:'vertex '+(idx+1)+' π (parent)', tip:'Take the lightest crossing edge; on ties use the smaller parent id.', zh:'跨切最轻边；同权取父编号小的。'};
+  }
+  return {q:'', t:name, tip:'', zh:''};
+}
+
+function computeAnswers(set){
+  var a={}, meta={};
+  for(var i=0;i<6;i++){
+    a['q1_d_'+i]=String(set.bfs.d[i]);
+    a['q1_p_'+i]=(set.bfs.par[i]==='-')?'-':LAB[set.bfs.par[i]];
+    a['q2_d_'+i]=String(set.dfs.d[i]);
+    a['q2_f_'+i]=String(set.dfs.f[i]);
+    a['q4_p_'+i]=(set.prim.par[i]==='-')?'-':String(set.prim.par[i]+1);
+  }
+  a['q3_order']=set.order.map(function(x){return LAB[x]}).join(',');
+  a['q4_total']=String(set.prim.total);
+  set.mcq.forEach(function(k,idx){ a['q5_'+idx]=String(MCQ_EN[k].o.indexOf(MCQ_EN[k].a)); });
+  meta={q1:25,q2:25,q3:15,q4:25,q5:10};
+  return {a:a,meta:meta};
+}
+
+function parseSeq(s){
+  return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('');
+}
+function nm(v){ return String(v==null?'':v).trim().toUpperCase().replace(/[\s，,。;；]/g,''); }
+
+function grade(){
+  var A=answers.a, got=0, wrong=[], byQ={q1:0,q2:0,q3:0,q4:0,q5:0}, cntQ={q1:0,q2:0,q3:0,q4:0,q5:0};
+  Object.keys(A).forEach(function(k){
+    var q=k.split('_')[0];
+    cntQ[q]++;
+    var el=document.querySelector('input[name="'+k+'"]:checked') || document.querySelector('input[name="'+k+'"]');
+    var v = el ? (el.type==='radio' ? el.value : el.value) : '';
+    var ok=false;
+    if(k==='q3_order'){ ok = parseSeq(v).join('')===parseSeq(A[k]).join(''); }
+    else if(k==='q4_total'){ ok = nm(v)===nm(A[k]); }
+    else { ok = nm(v)===nm(A[k]); }
+    var gotTxt=v, ansTxt=A[k];
+    if(k.indexOf('q5_')===0){
+      var mi=parseInt(k.split('_')[1],10), it=MCQ_EN[current.mcq[mi]];
+      gotTxt = (v==='')?'（空）':it.o[parseInt(v,10)];
+      ansTxt = it.a;
+    }
+    if(ok){ got+=1; byQ[q]++; } else { wrong.push({f:k, got:gotTxt, ans:ansTxt}); }
+  });
+  var score=0;
+  ['q1','q2','q3','q4','q5'].forEach(function(q){ score += byQ[q]/cntQ[q]*answers.meta[q]; });
+  score=Math.round(score*10)/10;
+  return {score:score, wrong:wrong, byQ:byQ, cntQ:cntQ};
+}
+
+/* ---------------- 历史 ---------------- */
+var HKEY='cps-drill-history';
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY)||'[]'); }catch(e){ return []; } }
+function saveHist(h){ try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(-200))); }catch(e){} }
+function renderHist(){
+  var h=loadHist(), box=document.getElementById('histBox');
+  if(!h.length){ box.innerHTML='<p class="hint">还没有记录。</p>'; return; }
+  var rows=h.slice(-12).reverse().map(function(x){
+    return '<tr><td>'+x.at+'</td><td>'+x.score+'</td><td>'+(x.wrong.length)+'</td><td>'+(x.seed||'')+'</td></tr>';
+  }).join('');
+  var agg={};
+  h.forEach(function(x){ x.wrong.forEach(function(w){ agg[w.f.split('_')[0]]=(agg[w.f.split('_')[0]]||0)+1; }); });
+  var aggTxt=Object.keys(agg).sort().map(function(k){return k+'：'+agg[k]}).join('，');
+  box.innerHTML='<table><tr><th>时间</th><th>分数</th><th>错空</th><th>seed</th></tr>'+rows+'</table>'+
+    '<p class="hint">累计错题分布：'+(aggTxt||'—')+'</p>';
+}
+
+/* ---------------- 流程 ---------------- */
+function newSet(seed){
+  current=makeSet(seed);
+  answers=computeAnswers(current);
+  GEN = (parseInt(localStorage.getItem('cps-drill-gen')||'0',10)+1);
+  localStorage.setItem('cps-drill-gen', GEN);
+  document.getElementById('genNo').textContent='Set '+GEN;
+  document.getElementById('seedTag').textContent='seed '+seed;
+  document.getElementById('done').style.display='none';
+  document.getElementById('btn').disabled=false; document.getElementById('btn').textContent='交卷';
+  render(current);
+  var best=loadHist().reduce(function(m,x){return Math.max(m,x.score)},0);
+  document.getElementById('bestTag').textContent='Best '+best;
+  refreshCnt();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function refreshCnt(){
+  var n=0; document.querySelectorAll('#quiz input').forEach(function(e){ if(e.type==='radio'){ if(document.querySelector('input[name="'+e.name+'"]:checked')) n++; } else if(e.value.trim()) n++; });
+  document.getElementById('cnt').textContent=n+' blank';
+}
+document.addEventListener('input', refreshCnt);
+document.addEventListener('change', function(e){ var l=e.target.closest('label.opt'); if(l){ var nm2=e.target.name; document.querySelectorAll('label.opt').forEach(function(x){var i=x.querySelector('input'); if(i&&i.name===nm2) x.classList.toggle('sel', i.checked);}); } refreshCnt(); });
+
+document.getElementById('btn').addEventListener('click', function(){
+  if(!current) return;
+  var r=grade();
+  document.querySelectorAll('.q').forEach(function(x){ if(x.id!=='historyCard') x.style.display='none'; });
+  var d=document.getElementById('done'); d.style.display='block';
+  var names={q1:'BFS',q2:'DFS',q3:'Topo',q4:'Prim',q5:'Concept'};
+  var lines=['q1','q2','q3','q4','q5'].map(function(q){
+    return names[q]+' '+ (r.byQ[q]/r.cntQ[q]*answers.meta[q]).toFixed(1) + ' / ' + answers.meta[q];
+  }).join(' · ');
+  document.getElementById('doneText').innerHTML='<b style="font-size:24px">'+r.score+' / 100</b><div style="color:#93a4b5;font-size:13px">'+lines+'</div>';
+  var html='';
+  if(r.wrong.length){
+    html='<div style="color:#cfe6ff;margin:10px 0 4px"><b>Mistakes (question / your answer / correct)</b></div>';
+    html+=r.wrong.map(function(w){
+      var info=labelFor(w.f);
+      return '<div class="rc bad"><b>'+info.q+'</b>'+
+        '<div style="color:#cfe6ff;margin-top:4px">'+info.t+'</div>'+
+        '<div style="color:#f2b14a;margin-top:4px">你写：'+String(w.got||'（空）').replace(/[<>&]/g,'')+'</div>'+
+        '<div style="color:#39c07f">正确：'+String(w.ans).replace(/[<>&]/g,'')+'</div>'+
+        (info.tip?'<div style="color:#93a4b5;margin-top:4px">'+info.tip+'</div>':'')+
+        (info.zh?'<div class="zh">'+info.zh+'</div>':'')+'</div>';
+    }).join('');
+  } else { html='<div class="ok">全对。</div>'; }
+  document.getElementById('resDetail').innerHTML=html;
+  document.getElementById('btn').disabled=true; document.getElementById('btn').textContent='Submitted';
+  var h=loadHist();
+  h.push({at:new Date().toLocaleString(), seed:SEED, score:r.score, wrong:r.wrong, gen:GEN});
+  saveHist(h); renderHist();
+  var best=loadHist().reduce(function(m,x){return Math.max(m,x.score)},0);
+  document.getElementById('bestTag').textContent='Best '+best;
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+document.getElementById('newBtn').addEventListener('click', function(){ newSet(Math.floor(Math.random()*1e9)); });
+document.getElementById('sameBtn').addEventListener('click', function(){ newSet(SEED); });
+document.getElementById('zhBtn').addEventListener('click', function(){
+  document.body.classList.toggle('showzh');
+  this.textContent = document.body.classList.contains('showzh') ? '中文：开' : '中文：关';
+});
+document.getElementById('clearBtn').addEventListener('click', function(){ if(confirm('清空本机所有刷题记录？')){ localStorage.removeItem(HKEY); renderHist(); } });
+document.getElementById('exportBtn').addEventListener('click', function(){
+  var blob=new Blob([JSON.stringify(loadHist(),null,1)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cps-drill-history.json'; a.click();
+});
+
+/* 测试钩子：暴露答案与提交 */
+window.__drill={ get answers(){return answers.a;}, submit:function(){document.getElementById('btn').click();}, get seed(){return SEED;}, history:loadHist };
+
+renderHist();
+newSet(Math.floor(Math.random()*1e9));
+</script>
+</body></html>

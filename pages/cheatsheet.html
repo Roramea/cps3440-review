@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 考前 30 分钟清单 B</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2430;font-family:"Microsoft YaHei",Segoe UI,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 20px 48px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:12px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:16px;margin:0 0 8px;color:#1d2b4f}
+.card p,.card li{font-size:13.8px;line-height:1.85}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:8px 12px;border-radius:6px;font-size:13px;margin-top:8px}
+.ok{background:#eefaf3;border-left:4px solid #2f9e6a;padding:8px 12px;border-radius:6px;font-size:13px;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:6px 8px;font-size:13px;text-align:left}
+th{background:#eef3fb}
+h2 .tag{font-size:12px;background:#e8eefc;color:#2f5fd0;border-radius:5px;padding:2px 7px;margin-left:6px}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/cheatsheet.html">考前清单 B</a><a href="../quiz2.html">模拟卷 A</a><a href="../pages/concepts.html">词典</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS</a><a href="../pages/dfs2.html">DFS 两题</a><a href="../pages/edges.html">数边</a></div>
+<header><h1>考前 30 分钟清单 B</h1><p>按模拟卷 A 暴露的六块写的：图遍历 / MST / 最短路 / 字符串 / 贪心 / 堆。每条只留「考场上要写的那一句」和陷阱。</p></header>
+<div class="wrap">
+
+<div class="card"><h2>1. 图遍历<span class="tag">BFS / DFS</span></h2>
+<ul>
+<li><b>BFS</b>：队列、按层展开，邻居按字母序。d 是<b>边数</b>（起点 0），不是点数。</li>
+<li><b>DFS</b>：白→灰→黑。d 写「首次发现」，f 写「离开（所有邻居走完）」。π 只在首次发现时写，之后不改。</li>
+<li>有向图边类型：树边 / 回边（指向祖先）/ 前向边（指向后代）/ 交叉边。无向图只有树边和回边。</li>
+<li>树边数 = 顶点数 − 连通分量数（森林也一样）。</li>
+</ul>
+<div class="warn">易错：BFS 同层顶点不要提前插队；DFS 的 f 不是「发现时间」；数边别把两个方向算两条（无向图）。</div></div>
+
+<div class="card"><h2>2. 拓扑排序<span class="tag">Kahn / DFS</span></h2>
+<ul>
+<li><b>Kahn</b>：入度为 0 的入队；出队时把它指向的顶点入度 −1，变 0 就入队。有环 → 出队数量 &lt; 顶点数。</li>
+<li><b>DFS</b>：完成时间 f 从大到小排列就是拓扑序。</li>
+<li>合法性检查：每条边 u→v 都要满足 pos(u) &lt; pos(v)，一条不满足就不合法。</li>
+</ul>
+<div class="ok">这章是唯一全对的一块，保持手感就行：看到「合法/不合法」就逐条边验位置。</div></div>
+
+<div class="card"><h2>3. 最小生成树<span class="tag">Kruskal / Prim</span></h2>
+<ul>
+<li><b>Kruskal</b>：边按权重升序，同权按边名字母序；并查集判环，成环就跳过。O(E log E)。</li>
+<li><b>Prim</b>：从起点开始，每次挑「跨切」的最轻边；同权按顶点字母序。二叉堆 O(E log V)，斐波那契堆 O(E + V log V)。</li>
+<li><b>cut property</b>：跨任意一个割的最小权边，一定属于某棵 MST。这就是两种算法都对的理由。</li>
+<li>MST 总权重唯一（即使树不唯一）。</li>
+</ul>
+<div class="warn">易错：题目问「加点顺序」还是「加边顺序」；同权不按字母序会得到另一个顺序，扣分；Kruskal 跳过成环边时不要写进答案。</div></div>
+
+<div class="card"><h2>4. 最短路<span class="tag">Dijkstra / BF / Floyd / Johnson</span></h2>
+<table><tr><th>算法</th><th>适用</th><th>关键</th><th>复杂度</th></tr>
+<tr><td>Dijkstra</td><td>非负权</td><td>每轮取最小未定点，定死不再改</td><td>O(E log V)</td></tr>
+<tr><td>Bellman–Ford</td><td>可有负权</td><td>V−1 轮松弛；第 V 轮还能变小 = 负环</td><td>O(VE)</td></tr>
+<tr><td>DAG 最短路</td><td>有向无环</td><td>按拓扑序松弛一遍</td><td>O(V+E)</td></tr>
+<tr><td>Floyd–Warshall</td><td>全对</td><td>k 最外层；D(k) 只依赖 D(k−1)</td><td>O(V³)</td></tr>
+<tr><td>Johnson</td><td>稀疏 + 负权</td><td>先 BF 重标权重（h[v]），再每点 Dijkstra。讲义有，Quiz3 未考 → 记住三句即可</td><td>O(V² lg V + VE)</td></tr></table>
+<div class="warn">易错：负权用 Dijkstra 必错（举 s→a 2、s→b 3、b→a −2 的反例）；Floyd 的 k 放内层会「用到本轮刚更新的值」，结果错。</div></div>
+
+<div class="card"><h2>5. 字符串匹配<span class="tag">π / KMP / RK</span></h2>
+<ul>
+<li><b>π[i]</b> = P[0..i] 里「最长真前缀 = 真后缀」的长度；π[0] = 0；真前缀/真后缀不含整串。</li>
+<li><b>KMP</b>：失配时 j ← π[j−1]（不是 π[j]）；i 永不回退；总 O(n+m)。</li>
+<li><b>Rabin–Karp</b>：滚动哈希 t<sub>s+1</sub> = (d(t<sub>s</sub> − T[s]·h) + T[s+m]) mod q，h = d<sup>m−1</sup> mod q；哈希相等后还要逐字核对，否则伪命中。最坏 O(nm)。</li>
+<li>朴素匹配最坏 O((n−m+1)m)。</li>
+</ul>
+<div class="warn">易错：π 是「真」前缀后缀；手算 π 从 i=1 开始，k = π[k−1] 回退；KMP 命中后 j = π[m−1] 继续找下一个。</div></div>
+
+<div class="card"><h2>6. 贪心 + 堆<span class="tag">Huffman / 活动选择</span></h2>
+<ul>
+<li><b>活动选择</b>：按结束时间升序，能放就放，得到最多数量。</li>
+<li><b>Huffman</b>：每次合并当前最小的两个，总代价 = 所有合并值之和。</li>
+<li>贪心安全的两个条件：<b>最优子结构</b> + <b>贪心选择性质</b>（拟阵：独立集 + 交换性质）。</li>
+<li>Prim 用斐波那契堆：decrease-key 摊还 O(1)，总 O(E + V log V)。Kruskal 用并查集，近线性。</li>
+</ul>
+<div class="warn">易错：Huffman 求的是「合并代价和」不是编码长度；活动选择按结束时间排，不是开始时间。</div></div>
+
+<div class="card"><h2>考前 10 分钟只看这 6 行</h2>
+<ol>
+<li>BFS：d = 边数；DFS：d 发现、f 离开；树边 = 点 − 分量。</li>
+<li>拓扑：Kahn 入度 0；DFS 的 f 倒序；合法性逐边验 pos。</li>
+<li>MST：Kruskal 升序 + 并查集；Prim 跨切最轻；总权重唯一。</li>
+<li>最短路：Dijkstra 非负；BF V−1 轮；Floyd k 最外层；Johnson 稀疏+负权。</li>
+<li>字符串：π 真前后缀；KMP j←π[j−1]；RK 有伪命中；朴素 O(nm)。</li>
+<li>贪心：结束时间最早；Huffman 合并和；最优子结构 + 贪心选择。</li>
+</ol></div>
+
+</div></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 复杂度专项</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2430;font-family:"Microsoft YaHei",Segoe UI,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 20px 48px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:17px;margin:0 0 8px;color:#1d2b4f}
+.card h3{font-size:14.5px;margin:12px 0 6px;color:#2f4a7a}
+.card p,.card li{font-size:14px;line-height:1.85}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:6px 8px;font-size:13px;text-align:left}
+th{background:#eef3fb}
+td.c{text-align:center;font-family:Consolas}
+.rule{background:#eef5ff;border-left:4px solid #2f6fed;padding:9px 12px;border-radius:6px;font-size:14px;margin:6px 0 10px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+details{margin-top:8px;background:#f7f9fe;border:1px solid #e0e7f5;border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;color:#2f5fd0;font-size:13.5px;font-weight:600}
+.big{font-size:15px;font-weight:700;color:#1d2b4f}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/complexity.html">复杂度专项</a><a href="../mcq.html">选择题海</a><a href="../pages/cheatsheet.html">考前清单 B</a></div>
+<header><h1>复杂度专项</h1><p>不是背表，是知道怎么现场推出来。先看三条推导法，再用三张表对照，最后做 5 道自测。</p></header>
+<div class="wrap">
+
+<div class="card">
+<h2>一、三条推导法（忘了表就现推）</h2>
+<div class="rule">① <b>数「每个点和每条边各被碰几次」</b>：邻接表下 BFS/DFS/拓扑/BF 的单轮都是每边一次 → O(V+E) 或 O(VE)（BF 跑 V−1 轮）。</div>
+<div class="rule">② <b>看用了什么堆</b>：每边一次 decrease-key → 二叉堆 O(log V) → O(E log V)；斐波那契堆摊还 O(1) → 把 log 项挪到 V log V → O(E + V log V)；不用堆、每轮扫一遍找最小 → O(V²)。</div>
+<div class="rule">③ <b>数循环层数</b>：Floyd 三层 → O(V³)；矩阵重复平方 log V 次乘法（每次 V³）→ O(V³ log V)；排序主导的算法（Kruskal、活动选择、Huffman）→ O(E log E) 或 O(n log n)。</div>
+</div>
+
+<div class="card">
+<h2>二、图算法</h2>
+<table>
+<tr><th>算法</th><th class="c">复杂度</th><th>一句话理由</th></tr>
+<tr><td>BFS（邻接表）</td><td class="c">O(V+E)</td><td>每点入队一次、每边看一次</td></tr>
+<tr><td>DFS（邻接表）</td><td class="c">O(V+E)</td><td>同上，递归/栈</td></tr>
+<tr><td>BFS/DFS（邻接矩阵）</td><td class="c">O(V²)</td><td>每点扫一整行</td></tr>
+<tr><td>拓扑 Kahn</td><td class="c">O(V+E)</td><td>入度表 + 每条边减一次</td></tr>
+<tr><td>拓扑（DFS 完序）</td><td class="c">O(V+E)</td><td>就是 DFS 加一次排序</td></tr>
+<tr><td>SCC（Kosaraju / Tarjan）</td><td class="c">O(V+E)</td><td>两次遍历 / 一次遍历</td></tr>
+<tr><td>Kruskal</td><td class="c">O(E log E)</td><td>排序边主导；并查集摊还近 O(1)</td></tr>
+<tr><td>Prim（数组扫）</td><td class="c">O(V²)</td><td>每轮 O(V) 找最小，V 轮</td></tr>
+<tr><td>Prim（二叉堆）</td><td class="c">O(E log V)</td><td>每边一次 decrease-key</td></tr>
+<tr><td>Prim（斐波那契堆）</td><td class="c">O(E + V log V)</td><td>decrease-key 摊还 O(1)</td></tr>
+<tr><td>Dijkstra（数组）</td><td class="c">O(V²)</td><td>同 Prim</td></tr>
+<tr><td>Dijkstra（二叉堆）</td><td class="c">O(E log V)</td><td>同 Prim</td></tr>
+<tr><td>Bellman–Ford</td><td class="c">O(VE)</td><td>V−1 轮 × 每条边</td></tr>
+<tr><td>DAG 最短路</td><td class="c">O(V+E)</td><td>拓扑序各松弛一次</td></tr>
+<tr><td>Floyd–Warshall</td><td class="c">O(V³)</td><td>三重循环，k 最外层</td></tr>
+<tr><td>Johnson</td><td class="c">O(V² log V + VE)</td><td>一次 BF（VE）＋ V 次 Dijkstra</td></tr>
+<tr><td>矩阵重复平方（全对）</td><td class="c">O(V³ log V)</td><td>log V 次矩阵乘</td></tr>
+</table>
+<div class="warn">易混：Kruskal 写 O(E log E) 和 O(E log V) 都对（E ≤ V²，log E ≤ 2 log V）；但「O(V²)」只属于数组版 Prim/Dijkstra。</div>
+</div>
+
+<div class="card">
+<h2>三、字符串</h2>
+<table>
+<tr><th>算法</th><th class="c">预处理</th><th class="c">匹配</th><th>备注</th></tr>
+<tr><td>朴素</td><td class="c">0</td><td class="c">O((n−m+1)m)</td><td>最坏 O(nm)</td></tr>
+<tr><td>Rabin–Karp</td><td class="c">Θ(m)</td><td class="c">期望 O(n+m)，最坏 O(nm)</td><td>全撞哈希时每次都要核验</td></tr>
+<tr><td>KMP</td><td class="c">Θ(m)（算 π）</td><td class="c">Θ(n)</td><td>合计 O(n+m)，i 不回退</td></tr>
+<tr><td>有限自动机</td><td class="c">Θ(m|Σ|)</td><td class="c">Θ(n)</td><td>预处理贵，匹配快</td></tr>
+</table>
+<div class="warn">考到「最坏」就写 O(nm)（RK 和朴素都一样）；考「期望/平均」RK 是 O(n+m)。π 数组本身是 O(m)。</div>
+</div>
+
+<div class="card">
+<h2>四、排序 / 堆 / 贪心（选择题常回看）</h2>
+<table>
+<tr><th>算法</th><th class="c">最好</th><th class="c">平均</th><th class="c">最坏</th><th class="c">空间</th><th>稳定</th></tr>
+<tr><td>插入排序</td><td class="c">O(n)</td><td class="c">O(n²)</td><td class="c">O(n²)</td><td class="c">O(1)</td><td>是</td></tr>
+<tr><td>归并排序</td><td class="c">O(n log n)</td><td class="c">O(n log n)</td><td class="c">O(n log n)</td><td class="c">O(n)</td><td>是</td></tr>
+<tr><td>堆排序</td><td class="c">O(n log n)</td><td class="c">O(n log n)</td><td class="c">O(n log n)</td><td class="c">O(1)</td><td>否</td></tr>
+<tr><td>快速排序</td><td class="c">O(n log n)</td><td class="c">O(n log n)</td><td class="c">O(n²)</td><td class="c">O(log n)</td><td>否</td></tr>
+<tr><td>计数排序</td><td class="c">O(n+k)</td><td class="c">O(n+k)</td><td class="c">O(n+k)</td><td class="c">O(k)</td><td>是</td></tr>
+<tr><td>基数排序</td><td class="c">O(d(n+k))</td><td class="c">同左</td><td class="c">同左</td><td class="c">O(n+k)</td><td>是</td></tr>
+</table>
+<p>堆：BUILD-MAX-HEAP <b>O(n)</b>（不是 n log n）；EXTRACT-MAX O(log n)；INCREASE/DECREASE-KEY 二叉堆 O(log n)、斐波那契堆摊还 <b>O(1)</b>。</p>
+<p>贪心：活动选择 O(n log n)（排序主导）；Huffman O(n log n)（每次取两个最小，堆）。</p>
+</div>
+
+<div class="card">
+<h2>五、最容易记错的 6 组</h2>
+<ol>
+<li><b>Prim/Dijkstra 的三种版本</b>：数组 O(V²) → 二叉堆 O(E log V) → 斐波那契堆 O(E + V log V)。题目说「二叉堆」别写 V²。</li>
+<li><b>Kruskal vs Prim</b>：Kruskal 瓶颈在排序 E log E；Prim 瓶颈在 decrease-key。</li>
+<li><b>Johnson vs Floyd</b>：稀疏 + 负权 → Johnson O(V² log V + VE)；稠密或要矩阵 → Floyd O(V³)。</li>
+<li><b>RK 期望 vs 最坏</b>：期望 O(n+m)、最坏 O(nm)；选项里两个都出现时看题干问哪个。</li>
+<li><b>BUILD-HEAP</b>：O(n)，不是 O(n log n)（自底向上摊还）。</li>
+<li><b>BF 轮数</b>：V−1 轮，第 V 轮检测负环；别把「轮数」当复杂度。</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>六、5 道自测（先自己答，再展开）</h2>
+<details><summary>1. Prim 用二叉堆的复杂度？为什么不是 O(E log E)？</summary><p>O(E log V)。堆里装的是顶点（V 个），每次 decrease-key 是 log V；共 E 次。log E 是 Kruskal 排序的量级。</p></details>
+<details><summary>2. 邻接矩阵上跑 BFS 是 O(V+E) 还是 O(V²)？</summary><p>O(V²)。每个点都要扫一整行 V 个格子，与 E 无关。</p></details>
+<details><summary>3. Bellman–Ford 的复杂度和轮数分别是什么？</summary><p>复杂度 O(VE)；轮数 V−1（第 V 轮用来检测负环）。</p></details>
+<details><summary>4. Rabin–Karp 的期望和最坏分别是？</summary><p>期望 O(n+m)（哈希分散、很少核验），最坏 O(nm)（每个窗口哈希都相等，如 P=a^m、T=a^n）。</p></details>
+<details><summary>5. BUILD-MAX-HEAP 为什么是 O(n)？</summary><p>自底向上：高度 h 的节点有 n/2^{h+1} 个，每个下沉 O(h)，求和 Σ h·n/2^{h+1} = O(n)。</p></details>
+</div>
+
+</div></body></html>

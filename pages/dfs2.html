@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>DFS 的 d/f 时间戳动画（Q1/Q2）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;margin:0;background:#f5f7fa;color:#222}
+.top{max-width:1280px;margin:0 auto;padding:18px 20px 0}
+h1{font-size:20px;margin:0 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{border:0;border-radius:8px;padding:8px 16px;background:#e8eefc;color:#2f6fed;cursor:pointer;font-size:14px}
+.tabs button.on{background:#2f6fed;color:#fff}
+.panel{display:none}
+.panel.on{display:block}
+.cols{display:flex;gap:22px;padding:0 20px 20px;max-width:1280px;margin:0 auto}
+.left{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 10px #0001}
+.right{flex:1;min-width:430px}
+h2{font-size:17px;margin:0 0 6px}
+.hint{color:#555;font-size:13px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0001}
+th,td{border:1px solid #e3e7ee;padding:7px 6px;text-align:center;font-family:Consolas,monospace;font-size:15px}
+th{background:#eef3fb}
+td.rowh{background:#f7f9fc;font-weight:600;font-family:"Microsoft YaHei"}
+.log{background:#0f172a;color:#d6e2ff;border-radius:10px;padding:12px 14px;font-family:Consolas,monospace;font-size:14px;min-height:84px;margin-top:14px;white-space:pre-wrap}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;background:#2f6fed;color:#fff;cursor:pointer}
+button.ghost{background:#e8eefc;color:#2f6fed}
+button:disabled{opacity:.45;cursor:default}
+.cnt{color:#666;font-size:13px}
+.explain{background:#fff;border-radius:10px;padding:12px 16px;margin-top:14px;font-size:13.5px;line-height:1.7;box-shadow:0 2px 10px #0001}
+b{color:#c62828}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}.nav a{color:#2f5fd0;text-decoration:none}
+/* mobile-fix: 图形自适应 + 窄屏堆叠 */
+svg{max-width:100%;height:auto}
+.left{flex:1 1 520px;min-width:0;max-width:100%;overflow-x:auto}
+.right{flex:1 1 320px;min-width:0}
+.wrap,.cols{flex-wrap:wrap}
+@media(max-width:900px){
+  .wrap,.cols{flex-direction:column}
+  .left,.right{width:100%;min-width:0}
+}
+</style></head><body><div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/concepts.html">词典</a><a href="../pages/strings.html">字符串练习</a><a href="../pages/kmp.html">KMP 动画</a><a href="../pages/dfs.html">DFS Q1</a><a href="../pages/dfs2.html">DFS Q1+Q2</a><a href="../pages/edges.html">数边 / 边的类型</a></div>
+<div class="top"><h1>DFS 的 d / f 时间戳动画</h1>
+<div class="tabs"><button data-g="q1" class="on">Q1 有向图</button><button data-g="q2">Q2 无向图</button></div></div>
+
+<div id="panel-q1" class="panel on">
+  <div class="cols">
+    <div class="left"><svg id="q1svg" viewBox="0 0 800 640" width="800" height="640">
+<defs><marker id="q1ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#777"/></marker></defs>
+<line x1="377" y1="73" x2="217" y2="165" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<line x1="423" y1="73" x2="583" y2="165" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<line x1="213" y1="193" x2="373" y2="285" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<line x1="587" y1="193" x2="427" y2="285" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<line x1="400" y1="327" x2="400" y2="399" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<line x1="377" y1="444" x2="216" y2="544" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<line x1="210" y1="542" x2="587" y2="201" stroke="#aaa" stroke-width="2.4" marker-end="url(#q1ar)"/>
+<circle id="q1cA" cx="400" cy="60" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="66" text-anchor="middle" font-size="20" font-family="Segoe UI">A</text>
+<text id="q1dlA" x="354" y="52" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q1flA" x="428" y="66" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q1cB" cx="190" cy="180" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="190" y="186" text-anchor="middle" font-size="20" font-family="Segoe UI">B</text>
+<text id="q1dlB" x="144" y="172" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q1flB" x="218" y="186" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q1cC" cx="610" cy="180" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="610" y="186" text-anchor="middle" font-size="20" font-family="Segoe UI">C</text>
+<text id="q1dlC" x="564" y="172" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q1flC" x="638" y="186" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q1cD" cx="400" cy="300" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="306" text-anchor="middle" font-size="20" font-family="Segoe UI">D</text>
+<text id="q1dlD" x="354" y="292" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q1flD" x="428" y="306" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q1cE" cx="400" cy="430" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="436" text-anchor="middle" font-size="20" font-family="Segoe UI">E</text>
+<text id="q1dlE" x="354" y="422" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q1flE" x="428" y="436" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q1cF" cx="190" cy="560" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="190" y="566" text-anchor="middle" font-size="20" font-family="Segoe UI">F</text>
+<text id="q1dlF" x="144" y="552" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q1flF" x="218" y="566" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+</svg></div>
+    <div class="right">
+      <h2>Q1 有向图 DFS（从 A，字母序）</h2>
+      <div class="hint">蓝 d = 进入时间；绿 f = 离开时间。点「下一步」，时间和表一起变。</div>
+      <table><tr><th>顶点</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+      <tr><td class="rowh">d</td><td id='q1dA'></td><td id='q1dB'></td><td id='q1dC'></td><td id='q1dD'></td><td id='q1dE'></td><td id='q1dF'></td></tr>
+      <tr><td class="rowh">f</td><td id='q1fA'></td><td id='q1fB'></td><td id='q1fC'></td><td id='q1fD'></td><td id='q1fE'></td><td id='q1fF'></td></tr></table>
+      <div class="log" id="q1log"></div>
+      <div class="btns">
+        <button class="ghost" id="q1prev">上一步</button>
+        <button id="q1next">下一步</button>
+        <button class="ghost" id="q1auto">自动播放</button>
+        <button class="ghost" id="q1reset">重置</button>
+        <span class="cnt" id="q1cnt"></span>
+      </div>
+      <div class="explain"><b>Q1 有向图轨迹：</b>A1 → B2 → D3 → E4 → F5 → C6；C 没有新邻居，f7；退 F f8；退 E f9；退 D f10；退 B f11；退 A f12。<br>
+F→C 是回边：C 已经被 F 发现，F 只负责在 C 走完后继续 f。</div>
+    </div>
+  </div>
+</div>
+
+<div id="panel-q2" class="panel">
+  <div class="cols">
+    <div class="left"><svg id="q2svg" viewBox="0 0 800 640" width="800" height="640">
+<defs><marker id="q2ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#777"/></marker></defs>
+<line x1="377" y1="73" x2="217" y2="165" stroke="#aaa" stroke-width="2.4" marker-end="url(#q2ar)"/>
+<line x1="423" y1="73" x2="583" y2="165" stroke="#aaa" stroke-width="2.4" marker-end="url(#q2ar)"/>
+<line x1="213" y1="193" x2="373" y2="285" stroke="#aaa" stroke-width="2.4" marker-end="url(#q2ar)"/>
+<line x1="593" y1="201" x2="419" y2="416" stroke="#aaa" stroke-width="2.4" marker-end="url(#q2ar)"/>
+<line x1="400" y1="327" x2="400" y2="409" stroke="#aaa" stroke-width="2.4" marker-end="url(#q2ar)"/>
+<line x1="423" y1="453" x2="583" y2="545" stroke="#aaa" stroke-width="2.4" marker-end="url(#q2ar)"/>
+<circle id="q2cA" cx="400" cy="60" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="66" text-anchor="middle" font-size="20" font-family="Segoe UI">A</text>
+<text id="q2dlA" x="354" y="52" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q2flA" x="428" y="66" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q2cB" cx="190" cy="180" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="190" y="186" text-anchor="middle" font-size="20" font-family="Segoe UI">B</text>
+<text id="q2dlB" x="144" y="172" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q2flB" x="218" y="186" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q2cC" cx="610" cy="180" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="610" y="186" text-anchor="middle" font-size="20" font-family="Segoe UI">C</text>
+<text id="q2dlC" x="564" y="172" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q2flC" x="638" y="186" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q2cD" cx="400" cy="300" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="306" text-anchor="middle" font-size="20" font-family="Segoe UI">D</text>
+<text id="q2dlD" x="354" y="292" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q2flD" x="428" y="306" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q2cE" cx="400" cy="440" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="400" y="446" text-anchor="middle" font-size="20" font-family="Segoe UI">E</text>
+<text id="q2dlE" x="354" y="432" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q2flE" x="428" y="446" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+<circle id="q2cF" cx="610" cy="560" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="610" y="566" text-anchor="middle" font-size="20" font-family="Segoe UI">F</text>
+<text id="q2dlF" x="564" y="552" font-size="13" fill="#1565c0" font-family="Consolas"></text>
+<text id="q2flF" x="638" y="566" font-size="13" fill="#2e7d32" font-family="Consolas"></text>
+</svg></div>
+    <div class="right">
+      <h2>Q2 无向图 DFS（从 A，字母序）</h2>
+      <div class="hint">蓝 d = 进入时间；绿 f = 离开时间。点「下一步」，时间和表一起变。</div>
+      <table><tr><th>顶点</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+      <tr><td class="rowh">d</td><td id='q2dA'></td><td id='q2dB'></td><td id='q2dC'></td><td id='q2dD'></td><td id='q2dE'></td><td id='q2dF'></td></tr>
+      <tr><td class="rowh">f</td><td id='q2fA'></td><td id='q2fB'></td><td id='q2fC'></td><td id='q2fD'></td><td id='q2fE'></td><td id='q2fF'></td></tr></table>
+      <div class="log" id="q2log"></div>
+      <div class="btns">
+        <button class="ghost" id="q2prev">上一步</button>
+        <button id="q2next">下一步</button>
+        <button class="ghost" id="q2auto">自动播放</button>
+        <button class="ghost" id="q2reset">重置</button>
+        <span class="cnt" id="q2cnt"></span>
+      </div>
+      <div class="explain"><b>Q2 无向图轨迹：</b>A1 → B2 → D3 → E4 → C5；C→A 已访问，C f6；回 E，E→F：F d7，f8；E f9；D f10；B f11；A→C 已访问，A f12。<br>
+注意：在 E 的邻居 [C, D, F] 里，C 先被走，C 走完才轮到 F；所以 C 的 f 比 F 的 d 早。</div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = {"q1": {"verts": ["A", "B", "C", "D", "E", "F"], "frames": [{"action": "enter", "v": "A", "d": {"A": 1}, "f": {}, "stack": ["A"], "log": "time=1  进入 A → d[A]=1", "time": 1}, {"action": "enter", "v": "B", "d": {"A": 1, "B": 2}, "f": {}, "stack": ["A", "B"], "log": "time=2  进入 B → d[B]=2", "time": 2}, {"action": "enter", "v": "D", "d": {"A": 1, "B": 2, "D": 3}, "f": {}, "stack": ["A", "B", "D"], "log": "time=3  进入 D → d[D]=3", "time": 3}, {"action": "enter", "v": "E", "d": {"A": 1, "B": 2, "D": 3, "E": 4}, "f": {}, "stack": ["A", "B", "D", "E"], "log": "time=4  进入 E → d[E]=4", "time": 4}, {"action": "enter", "v": "F", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5}, "f": {}, "stack": ["A", "B", "D", "E", "F"], "log": "time=5  进入 F → d[F]=5", "time": 5}, {"action": "enter", "v": "C", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {}, "stack": ["A", "B", "D", "E", "F", "C"], "log": "time=6  进入 C → d[C]=6", "time": 6}, {"action": "exit", "v": "C", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7}, "stack": ["A", "B", "D", "E", "F"], "log": "time=7  离开 C → f[C]=7", "time": 7}, {"action": "exit", "v": "F", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8}, "stack": ["A", "B", "D", "E"], "log": "time=8  离开 F → f[F]=8", "time": 8}, {"action": "exit", "v": "E", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9}, "stack": ["A", "B", "D"], "log": "time=9  离开 E → f[E]=9", "time": 9}, {"action": "exit", "v": "D", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9, "D": 10}, "stack": ["A", "B"], "log": "time=10  离开 D → f[D]=10", "time": 10}, {"action": "exit", "v": "B", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9, "D": 10, "B": 11}, "stack": ["A"], "log": "time=11  离开 B → f[B]=11", "time": 11}, {"action": "exit", "v": "A", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "F": 5, "C": 6}, "f": {"C": 7, "F": 8, "E": 9, "D": 10, "B": 11, "A": 12}, "stack": [], "log": "time=12  离开 A → f[A]=12", "time": 12}]}, "q2": {"verts": ["A", "B", "C", "D", "E", "F"], "frames": [{"action": "enter", "v": "A", "d": {"A": 1}, "f": {}, "stack": ["A"], "log": "time=1  进入 A → d[A]=1", "time": 1}, {"action": "enter", "v": "B", "d": {"A": 1, "B": 2}, "f": {}, "stack": ["A", "B"], "log": "time=2  进入 B → d[B]=2", "time": 2}, {"action": "enter", "v": "D", "d": {"A": 1, "B": 2, "D": 3}, "f": {}, "stack": ["A", "B", "D"], "log": "time=3  进入 D → d[D]=3", "time": 3}, {"action": "enter", "v": "E", "d": {"A": 1, "B": 2, "D": 3, "E": 4}, "f": {}, "stack": ["A", "B", "D", "E"], "log": "time=4  进入 E → d[E]=4", "time": 4}, {"action": "enter", "v": "C", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5}, "f": {}, "stack": ["A", "B", "D", "E", "C"], "log": "time=5  进入 C → d[C]=5", "time": 5}, {"action": "exit", "v": "C", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5}, "f": {"C": 6}, "stack": ["A", "B", "D", "E"], "log": "time=6  离开 C → f[C]=6", "time": 6}, {"action": "enter", "v": "F", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5, "F": 7}, "f": {"C": 6}, "stack": ["A", "B", "D", "E", "F"], "log": "time=7  进入 F → d[F]=7", "time": 7}, {"action": "exit", "v": "F", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5, "F": 7}, "f": {"C": 6, "F": 8}, "stack": ["A", "B", "D", "E"], "log": "time=8  离开 F → f[F]=8", "time": 8}, {"action": "exit", "v": "E", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5, "F": 7}, "f": {"C": 6, "F": 8, "E": 9}, "stack": ["A", "B", "D"], "log": "time=9  离开 E → f[E]=9", "time": 9}, {"action": "exit", "v": "D", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5, "F": 7}, "f": {"C": 6, "F": 8, "E": 9, "D": 10}, "stack": ["A", "B"], "log": "time=10  离开 D → f[D]=10", "time": 10}, {"action": "exit", "v": "B", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5, "F": 7}, "f": {"C": 6, "F": 8, "E": 9, "D": 10, "B": 11}, "stack": ["A"], "log": "time=11  离开 B → f[B]=11", "time": 11}, {"action": "exit", "v": "A", "d": {"A": 1, "B": 2, "D": 3, "E": 4, "C": 5, "F": 7}, "f": {"C": 6, "F": 8, "E": 9, "D": 10, "B": 11, "A": 12}, "stack": [], "log": "time=12  离开 A → f[A]=12", "time": 12}]}};
+function wire(g){
+  const d=DATA[g]; const frames=d.frames; let i=0, timer=null;
+  const el=id=>document.getElementById(g+id);
+  function render(k){
+    const fr=frames[k];
+    d.verts.forEach(v=>{
+      el('dl'+v).textContent = fr.d[v]!==undefined ? 'd='+fr.d[v] : '';
+      el('fl'+v).textContent = fr.f[v]!==undefined ? 'f='+fr.f[v] : '';
+      el('d'+v).textContent = fr.d[v]!==undefined ? fr.d[v] : '';
+      el('f'+v).textContent = fr.f[v]!==undefined ? fr.f[v] : '';
+      const c=el('c'+v);
+      c.setAttribute('fill', v===fr.v ? '#ffe3e3' : (fr.d[v]!==undefined ? '#e8f5e9' : '#fff'));
+      c.setAttribute('stroke', v===fr.v ? '#e05252' : '#333');
+    });
+    el('log').textContent = fr.log + (fr.stack.length ? '\n栈：'+fr.stack.join(' → ') : '\n栈：空');
+    el('prev').disabled = k<=0; el('next').disabled = k>=frames.length-1;
+    el('cnt').textContent = (k+1)+' / '+frames.length;
+  }
+  el('next').onclick=()=>{ if(i<frames.length-1){i++; render(i);} };
+  el('prev').onclick=()=>{ if(i>0){i--; render(i);} };
+  el('reset').onclick=()=>{ i=0; clearInterval(timer); timer=null; el('auto').textContent='自动播放'; render(0); };
+  el('auto').onclick=()=>{
+    if(timer){ clearInterval(timer); timer=null; el('auto').textContent='自动播放'; }
+    else { timer=setInterval(()=>{ if(i>=frames.length-1){ clearInterval(timer); timer=null; el('auto').textContent='自动播放'; } else { i++; render(i); } }, 900); el('auto').textContent='暂停'; }
+  };
+  render(0);
+}
+Object.keys(DATA).forEach(wire);
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('panel-'+b.dataset.g).classList.add('on');
+  };
+});
+</script>
+</body></html>
+

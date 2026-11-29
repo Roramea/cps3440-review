@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>w′ 逐数字推导 · Johnson</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2430;font-family:"Microsoft YaHei",Segoe UI,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 20px 48px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:17px;margin:0 0 8px;color:#1d2b4f}
+.card p,.card li{font-size:14px;line-height:1.85}
+code{background:#f0f3f9;padding:1px 5px;border-radius:4px;font-family:Consolas}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:6px 8px;font-size:13px;text-align:center}
+th{background:#eef3fb}
+td.l{text-align:left}
+.rule{background:#eef5ff;border-left:4px solid #2f6fed;padding:9px 12px;border-radius:6px;font-size:14px;margin:6px 0 10px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+.ok{background:#eefaf3;border-left:4px solid #2f9e6a;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+.mono{font-family:Consolas,monospace}
+.stepno{display:inline-block;background:#2f6fed;color:#fff;border-radius:8px;padding:1px 8px;font-size:12.5px;margin-right:6px}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/wprim.html">w′ 逐数字</a><a href="../pages/johnson.html">Johnson 动画</a><a href="../pages/lessons.html">错题讲解</a><a href="../pages/cheatsheet.html">考前清单 B</a></div>
+<header><h1>w′ 逐数字推导</h1><p>同一个 3 点图，从「加 q」到「算出 w′」每一步的每个数字都写出来：怎么来的、代进哪个式子、为什么是这个值。</p></header>
+<div class="wrap">
+
+<div class="card">
+<h2><span class="stepno">0</span>先把原图摆出来</h2>
+<table><tr><th>边</th><th>权重 w</th><th>说明</th></tr>
+<tr><td>s→a</td><td class="mono">2</td><td class="l">普通正权</td></tr>
+<tr><td>s→b</td><td class="mono">3</td><td class="l">普通正权</td></tr>
+<tr><td>b→a</td><td class="mono">−2</td><td class="l"><b>负权</b>，就是它让 Dijkstra 不能用</td></tr></table>
+<p>目标：求 s 到所有点的最短路。真值手算：s→a 走 s→b→a = 3 + (−2) = <b>1</b>；s→b = <b>3</b>。</p>
+</div>
+
+<div class="card">
+<h2><span class="stepno">1</span>加超级源 q：多出三条 0 权边</h2>
+<p>新增一个点 q，连三条边，权重都是 0：<span class="mono">q→s 0，q→a 0，q→b 0</span>。</p>
+<p>为什么要它？两个作用：① 保证从 q 出发能到达每一个点（势能 d 才有定义）；② 如果图里有负环，从 q 跑 Bellman–Ford 一定能发现。</p>
+<p>点集变成 4 个（q, s, a, b），所以 Bellman–Ford 要做 <b>V−1 = 3 轮</b>。</p>
+</div>
+
+<div class="card">
+<h2><span class="stepno">2</span>从 q 跑 Bellman–Ford：d 是一位一位算出来的</h2>
+<p>初始化：<span class="mono">d(q)=0，d(s)=d(a)=d(b)=∞</span>。每轮把 6 条边都松一遍（顺序：q→s、q→a、q→b、s→a、s→b、b→a）。</p>
+<table>
+<tr><th>轮</th><th>q</th><th>s</th><th>a</th><th>b</th><th class="l">这一轮发生了什么</th></tr>
+<tr><td>初始</td><td class="mono">0</td><td class="mono">∞</td><td class="mono">∞</td><td class="mono">∞</td><td class="l">只有 q 是 0</td></tr>
+<tr><td>第 1 轮</td><td class="mono">0</td><td class="mono">0</td><td class="mono">−2</td><td class="mono">0</td><td class="l">q→s：0+0=0 → d(s)=0；q→a：0 → d(a)=0；q→b：0 → d(b)=0；s→a：0+2=2，比 0 大，不改；s→b：0+3=3，比 0 大，不改；<b>b→a：0+(−2)=−2 &lt; 0 → d(a)=−2</b></td></tr>
+<tr><td>第 2 轮</td><td class="mono">0</td><td class="mono">0</td><td class="mono">−2</td><td class="mono">0</td><td class="l">每条边再试：s→a 2 &gt; −2、s→b 3 &gt; 0、b→a −2 = −2 → 都没变</td></tr>
+<tr><td>第 3 轮</td><td class="mono">0</td><td class="mono">0</td><td class="mono">−2</td><td class="mono">0</td><td class="l">仍然没变 → 收敛，没有负环</td></tr>
+</table>
+<div class="ok">结论：<b>d(q)=0，d(s)=0，d(a)=−2，d(b)=0</b>。注意 d(a) 是 <b>−2</b>，不是 1——它是「q 到 a」的最短路，不是「s 到 a」的。</div>
+</div>
+
+<div class="card" id="dudv">
+<h2><span class="stepno">3a</span>先搞清：d<sub>u</sub>、d<sub>v</sub> 到底是哪两个数</h2>
+<p>BF 跑完之后，<b>每个点上挂着一个数</b>，就是上面那张表的最后一列：</p>
+<table><tr><th>点</th><th>q</th><th>s</th><th>a</th><th>b</th></tr>
+<tr><td>d（q 到它的最短路）</td><td class="mono">0</td><td class="mono">0</td><td class="mono">−2</td><td class="mono">0</td></tr></table>
+<p>重标公式里的 <b>u 是这条边的起点，v 是终点</b>；d<sub>u</sub> = 起点上那个数，d<sub>v</sub> = 终点上那个数。所以每条边只要「看两头、查上面这张表」：</p>
+<table><tr><th>边 u→v</th><th>起点 u</th><th>d<sub>u</sub></th><th>终点 v</th><th>d<sub>v</sub></th></tr>
+<tr><td>s→a</td><td class="mono">s</td><td class="mono">0</td><td class="mono">a</td><td class="mono">−2</td></tr>
+<tr><td>s→b</td><td class="mono">s</td><td class="mono">0</td><td class="mono">b</td><td class="mono">0</td></tr>
+<tr><td>b→a</td><td class="mono">b</td><td class="mono">0</td><td class="mono">a</td><td class="mono">−2</td></tr></table>
+<div class="rule">换个人话：把每个点的 d 当成<b>海拔</b>。d<sub>v</sub> − d<sub>u</sub> 就是这条边「爬升的高度」。<br>
+w′ = w + d<sub>u</sub> − d<sub>v</sub> = w − (d<sub>v</sub> − d<sub>u</sub>)，等于<b>把海拔差从边长里扣掉</b>。扣完以后所有边都在同一水平面上：原来那个 −2 只是「下坡」造成的，扣掉坡度就回到 0。</div>
+<p>那为什么不干脆给所有边加同一个常数？因为不同长度的路径加的量不一样，最短的那条会被换成别的。<b>而 d<sub>u</sub> − d<sub>v</sub> 沿一条路径求和会两两相消</b>，最后只剩「终点海拔 − 起点海拔」——同一个起点终点，加的量恒定，才保证最短路不变。这就是它必须长这个样子的原因。</p>
+</div>
+
+<div class="card">
+<h2><span class="stepno">3</span>重标：每条边代一遍 w′ = w + d<sub>u</sub> − d<sub>v</sub></h2>
+<table>
+<tr><th>边 u→v</th><th>w</th><th>d<sub>u</sub></th><th>d<sub>v</sub></th><th class="l">代入 w + d<sub>u</sub> − d<sub>v</sub></th><th>w′</th></tr>
+<tr><td>s→a</td><td class="mono">2</td><td class="mono">0</td><td class="mono">−2</td><td class="l">2 + 0 − (−2) = 2 + 2</td><td class="mono">4</td></tr>
+<tr><td>s→b</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="l">3 + 0 − 0</td><td class="mono">3</td></tr>
+<tr><td>b→a</td><td class="mono">−2</td><td class="mono">0</td><td class="mono">−2</td><td class="l">−2 + 0 − (−2) = −2 + 2</td><td class="mono">0</td></tr>
+</table>
+<p>为什么减 d<sub>v</sub> 等于加 2？因为 d<sub>v</sub> 本身是负数，减负数等于加。</p>
+<div class="rule">为什么这样一定 ≥ 0：最短距离满足 <code>d<sub>v</sub> ≤ d<sub>u</sub> + w(u,v)</code>（否则绕 u 走会更短，矛盾）。移项：<code>w(u,v) + d<sub>u</sub> − d<sub>v</sub> ≥ 0</code>。拿 b→a 验：d(a)=−2 ≤ d(b)+w = 0−2 = −2，取等号 → w′ = 0。</div>
+</div>
+
+<div class="card">
+<h2><span class="stepno">4</span>在重标图上从 s 跑 Dijkstra</h2>
+<p>现在的边是：s→a 4，s→b 3，b→a 0，全部非负。</p>
+<table><tr><th>步骤</th><th>已确定</th><th>d′(s,a)</th><th>d′(s,b)</th><th class="l">动作</th></tr>
+<tr><td>初始</td><td>—</td><td class="mono">∞</td><td class="mono">∞</td><td class="l">只把 s 放进「已定」，d′(s)=0</td></tr>
+<tr><td>1</td><td>s</td><td class="mono">4</td><td class="mono">3</td><td class="l">松 s 的两条边：a = 0+4、b = 0+3</td></tr>
+<tr><td>2</td><td>s, b</td><td class="mono">3</td><td class="mono">3</td><td class="l">取最小的 b(3)；松 b→a：3+0=3 &lt; 4 → a 改成 3</td></tr>
+<tr><td>3</td><td>s, b, a</td><td class="mono">3</td><td class="mono">3</td><td class="l">取 a(3)，没有出边，结束</td></tr></table>
+<div class="ok">重标图上的答案：<b>d′(s,a)=3，d′(s,b)=3</b>。</div>
+</div>
+
+<div class="card">
+<h2><span class="stepno">5</span>还原：把平移的量加回去</h2>
+<p>公式：<code>d(u,v) = d′(u,v) + d<sub>v</sub> − d<sub>u</sub></code>。</p>
+<table><tr><th>目标</th><th>d′</th><th>+d<sub>v</sub></th><th>−d<sub>u</sub></th><th>结果</th></tr>
+<tr><td>s→a</td><td class="mono">3</td><td class="mono">−2</td><td class="mono">0</td><td class="mono">3 − 2 = <b>1</b></td></tr>
+<tr><td>s→b</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono"><b>3</b></td></tr></table>
+<p>和开头的真值对上了：s→a = 1（s→b→a），s→b = 3。</p>
+</div>
+
+<div class="card">
+<h2>整条链子一句话</h2>
+<ol>
+<li>加 q（0 权连每点），从 q 跑 Bellman–Ford 得 d：<span class="mono">d(s)=0, d(a)=−2, d(b)=0</span>。</li>
+<li>每条边算 w′ = w + d<sub>u</sub> − d<sub>v</sub>：<span class="mono">s→a 4，s→b 3，b→a 0</span>，全非负。</li>
+<li>每个起点跑 Dijkstra（这里从 s）：<span class="mono">d′=3,3</span>。</li>
+<li>还原 d = d′ + d<sub>v</sub> − d<sub>u</sub>：<span class="mono">1，3</span>。</li>
+</ol>
+<div class="warn">最容易错的两处：① d 是「q 出发」的距离，不是从 s；② 还原是 +d<sub>v</sub> − d<sub>u</sub>，符号别反（重标时是 +d<sub>u</sub> − d<sub>v</sub>，还原正好反过来）。</div>
+</div>
+
+</div></body></html>

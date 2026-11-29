@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 MST Drill (Kruskal + Prim)</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#243343;--ink:#e8eef5;--dim:#93a4b5;--accent:#3ea6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:14px 12px 100px}
+header{position:sticky;top:0;z-index:9;background:#0f1720f2;padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}.sub{color:var(--dim);font-size:12.8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chip{background:#1d2a37;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:#cfe6ff}
+button{background:var(--accent);color:#04203a;border:0;border-radius:9px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.ghost{background:#243343;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.q h2{font-size:15.5px;margin:0 0 6px;color:#cfe6ff}
+.hint{color:var(--dim);font-size:12.8px;margin:0 0 8px}
+.fig{background:#0d1620;border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0}
+.fig svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px;text-align:center;font-size:13.5px}
+th{background:#1d2a37;color:#cfe6ff}
+td input{width:64px;background:#0d1620;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-align:center;padding:5px;font-family:ui-monospace,Consolas,monospace}
+input.txt{width:100%;background:#0d1620;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0f1720ee;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:center}
+.foot .count{color:var(--dim);font-size:13px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.rc{background:#131e28;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.8px}
+.rc.bad{border-color:#5a3a1f;background:#1e1a14}
+.zh{display:none;color:#93a4b5;font-size:12.8px;margin-top:4px}
+body.showzh .zh{display:block}
+</style></head><body>
+<div class="wrap">
+<header>
+  <h1>MST Drill · Kruskal + Prim</h1>
+  <div class="sub">One random weighted graph per set. Kruskal order, Prim parents, and both totals.</div>
+  <div class="row">
+    <span class="chip" id="roundTag">Set 1</span>
+    <span class="chip" id="bestTag">Best —</span>
+    <button class="ghost" id="newBtn">New set</button>
+    <button class="ghost" id="sameBtn">Redo this set</button>
+    <button class="ghost" id="zhBtn">中文：关</button>
+  </div>
+</header>
+
+<div id="quiz"></div>
+<div class="res" id="done" style="display:none"><b>Result</b><p id="doneText"></p><div id="resDetail"></div></div>
+</div>
+<div class="foot"><span class="count" id="cnt">0 / 9</span><button id="btn">Submit</button></div>
+
+<script>
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function build(r){
+  var n=6, E=[];
+  for(var i=1;i<n;i++){ E.push([Math.floor(r()*i), i]); }
+  for(var a=0;a<n;a++) for(var b=a+1;b<n;b++){
+    if(!E.some(function(e){return (e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)}) && r()<0.45) E.push([a,b]);
+  }
+  // distinct weights 1..18
+  var ws=shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18], r).slice(0,E.length);
+  return E.map(function(e,i){ return [e[0],e[1],ws[i]]; });
+}
+function kruskal(E){
+  var parent={}; function find(x){ if(parent[x]===undefined) parent[x]=x; while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; } return x; }
+  var order=[], total=0;
+  E.slice().sort(function(a,b){ return a[2]-b[2]; }).forEach(function(e){
+    var ru=find(e[0]), rv=find(e[1]);
+    if(ru!==rv){ parent[rv]=ru; order.push(e[0]+'-'+e[1]); total+=e[2]; }
+  });
+  return {order:order,total:total};
+}
+function prim(E,start){
+  var n=6, inT=[], par=[], key=[], total=0;
+  for(var i=0;i<n;i++){inT[i]=false;par[i]='-';key[i]=Infinity;} key[start]=0;
+  for(var s=0;s<n;s++){
+    var u=-1; for(var i=0;i<n;i++) if(!inT[i]&&(u<0||key[i]<key[u]||(key[i]===key[u]&&i<u))) u=i;
+    if(u<0) break; inT[u]=true; total+=key[u];
+    E.forEach(function(e){
+      var a=e[0],b=e[1],w=e[2],v=null;
+      if(a===u) v=b; else if(b===u) v=a;
+      if(v!==null&&!inT[v]&&(w<key[v]||(w===key[v]&&(par[v]==='-'||u<par[v])))){ key[v]=w; par[v]=u; }
+    });
+  }
+  return {par:par,total:total};
+}
+function svgGraph(E,w,h){
+  var pos=[[110,200],[250,90],[420,60],[260,320],[430,200],[560,340]];
+  var s='<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">';
+  E.forEach(function(e){
+    var p1=pos[e[0]],p2=pos[e[1]],dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/L,uy=dy/L,r=18;
+    s+='<line x1="'+(p1[0]+ux*r).toFixed(0)+'" y1="'+(p1[1]+uy*r).toFixed(0)+'" x2="'+(p2[0]-ux*r).toFixed(0)+'" y2="'+(p2[1]-uy*r).toFixed(0)+'" stroke="#5d7a99" stroke-width="2"/>';
+    var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+    s+='<rect x="'+(mx-15)+'" y="'+(my-9)+'" width="30" height="18" rx="4" fill="#0f1720"/>';
+    s+='<text x="'+mx+'" y="'+(my+5)+'" fill="#cfe6ff" font-size="13" text-anchor="middle" font-family="monospace">'+e[2]+'</text>';
+  });
+  pos.forEach(function(p,i){
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="18" fill="#22344a" stroke="#7c8ea3" stroke-width="2"/>';
+    s+='<text x="'+p[0]+'" y="'+(p[1]+5)+'" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle" font-family="monospace">'+(i+1)+'</text>';
+  });
+  return s+'</svg>';
+}
+
+var cur=null, ans=null, SEED=0, round=1;
+function makeSet(seed){
+  var r=mulberry32(seed), E=build(r);
+  var k=kruskal(E), p=prim(E,0);
+  cur={E:E,k:k,p:p,seed:seed};
+  ans={
+    k_order:k.order.map(function(s){ return s.split('-').map(Number).sort(function(a,b){return a-b;}).join('-'); }).join(','),
+    k_total:String(k.total),
+    p_total:String(p.total)
+  };
+  for(var i=0;i<6;i++) ans['p_pi_'+(i+1)] = (p.par[i]==='-'?'-':String(p.par[i]+1));
+}
+function render(){
+  var E=cur.E;
+  var html='<div class="q"><h2>Graph</h2><p class="hint">Undirected, weighted, vertices 1-6. All weights are distinct.</p><div class="fig">'+svgGraph(E,720,420)+'</div></div>';
+  html+='<div class="q"><h2>Q1 · Kruskal (25 pts)</h2><p class="hint">Sort edges by weight; add an edge if it does not form a cycle. List the <b>accepted edges in order</b> (format 1-2,2-5,...).</p><div class="zh">按权重升序加边，成环跳过；按加入顺序写边。</div><input class="txt" name="k_order" placeholder="1-2,2-5,..."></div>';
+  html+='<div class="q"><h2>Q2 · Kruskal total (15 pts)</h2><p class="hint">Total weight of the MST.</p><div class="zh">MST 总权重。</div><input class="txt" name="k_total"></div>';
+  html+='<div class="q"><h2>Q3 · Prim (40 pts)</h2><p class="hint">Start from vertex 1. Fill π (the parent of each vertex; "-" for 1).</p><div class="zh">从 1 开始，填每个点的父节点（1 写 -）。</div><table><tr><th>Vertex</th><th>π</th></tr>';
+  for(var i=1;i<=6;i++){ html+='<tr><td><b>'+i+'</b></td><td><input name="p_pi_'+i+'"></td></tr>'; }
+  html+='</table></div>';
+  html+='<div class="q"><h2>Q4 · Prim total (20 pts)</h2><p class="hint">Total weight of the Prim MST.</p><div class="zh">Prim 的总权重（与 Kruskal 相同）。</div><input class="txt" name="p_total"></div>';
+  document.getElementById('quiz').innerHTML=html;
+  document.getElementById('done').style.display='none';
+  document.getElementById('btn').disabled=false; document.getElementById('btn').textContent='Submit';
+  refreshCnt();
+}
+function normEdges(str){
+  return String(str||'').toUpperCase().replace(/\s/g,'').split(/[;,，；]+/).filter(Boolean).map(function(t){
+    var p=t.split('-').map(function(x){return parseInt(x,10);}).filter(function(x){return !isNaN(x);});
+    if(p.length!==2) return t;
+    p.sort(function(a,b){return a-b;}); return p[0]+'-'+p[1];
+  }).join(',');
+}
+function refreshCnt(){
+  var n=0; ['k_order','k_total','p_total'].forEach(function(k){ var e=document.querySelector('input[name="'+k+'"]'); if(e&&e.value.trim()) n++; });
+  for(var i=1;i<=6;i++){ var e=document.querySelector('input[name="p_pi_'+i+'"]'); if(e&&e.value.trim()) n++; }
+  document.getElementById('cnt').textContent=n+' / 9';
+}
+document.addEventListener('input', refreshCnt);
+document.getElementById('btn').addEventListener('click', function(){
+  var wrong=[], score=0;
+  var ko=document.querySelector('input[name="k_order"]').value;
+  if(normEdges(ko)===normEdges(ans.k_order)) score+=25; else wrong.push({q:'Q1 · Kruskal order', good:ans.k_order, got:ko, zh:'按权重升序加边，成环跳过。'});
+  var kt=document.querySelector('input[name="k_total"]').value;
+  if(String(kt).replace(/\s/g,'')===ans.k_total) score+=15; else wrong.push({q:'Q2 · Kruskal total', good:ans.k_total, got:kt, zh:'总权重就是 Kruskal 加进来的边权和。'});
+  for(var i=1;i<=6;i++){
+    var v=document.querySelector('input[name="p_pi_'+i+'"]').value.toUpperCase().replace(/\s/g,'');
+    if(v===ans['p_pi_'+i]) score+=40/6; else wrong.push({q:'Q3 · Prim π of vertex '+i, good:ans['p_pi_'+i], got:v, zh:'取跨切最轻边；同权取父编号小的。'});
+  }
+  var pt=document.querySelector('input[name="p_total"]').value;
+  if(String(pt).replace(/\s/g,'')===ans.p_total) score+=20; else wrong.push({q:'Q4 · Prim total', good:ans.p_total, got:pt, zh:'应与 Kruskal 总权重相同。'});
+  score=Math.round(score*10)/10;
+  document.querySelectorAll('.q').forEach(function(x){x.style.display='none';});
+  var d=document.getElementById('done'); d.style.display='block';
+  document.getElementById('doneText').innerHTML='<b style="font-size:24px">'+score+' / 100</b>';
+  var html='';
+  if(wrong.length){
+    html='<div style="color:#cfe6ff;margin-top:8px"><b>Mistakes</b></div>';
+    html+=wrong.map(function(w){ return '<div class="rc bad"><b>'+w.q+'</b><div style="color:#f2b14a">You: '+(w.got||'(blank)')+'</div><div style="color:#39c07f">Correct: '+w.good+'</div><div class="zh">'+w.zh+'</div></div>'; }).join('');
+  }
+  document.getElementById('resDetail').innerHTML=html;
+  document.getElementById('btn').disabled=true; document.getElementById('btn').textContent='Submitted';
+  try{ var h=JSON.parse(localStorage.getItem('cps-mst-history')||'[]'); h.push({at:new Date().toLocaleString(),seed:SEED,score:score,wrong:wrong.length}); localStorage.setItem('cps-mst-history',JSON.stringify(h.slice(-50)));
+    var best=h.reduce(function(m,x){return Math.max(m,x.score)},0); document.getElementById('bestTag').textContent='Best '+best; }catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.getElementById('newBtn').addEventListener('click', function(){ round++; document.getElementById('roundTag').textContent='Set '+round; SEED=Math.floor(Math.random()*1e9); makeSet(SEED); render(); });
+document.getElementById('sameBtn').addEventListener('click', function(){ makeSet(SEED); render(); });
+document.getElementById('zhBtn').addEventListener('click', function(){ document.body.classList.toggle('showzh'); this.textContent = document.body.classList.contains('showzh') ? '中文：开' : '中文：关'; });
+
+SEED=Math.floor(Math.random()*1e9); makeSet(SEED); render();
+window.__mst={ get ans(){return ans;}, get cur(){return cur;}, submit:function(){document.getElementById('btn').click();} };
+</script>
+</body></html>

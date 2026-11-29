@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPS3440 诊断小测 · 10 题</title><style>
+:root{--bg:#0f1720;--card:#17222e;--line:#243343;--ink:#e8eef5;--dim:#93a4b5;--accent:#3ea6ff;--ok:#39c07f;--warn:#f2b14a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 100px}
+header{position:sticky;top:0;z-index:9;background:#0f1720f2;padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 4px}.sub{color:var(--dim);font-size:13px}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+.bar{height:6px;background:#1d2a37;border-radius:99px;margin-top:8px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--accent)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.num{color:var(--accent);font-weight:700;font-size:12.5px}
+.stem{margin:4px 0 10px;font-size:15.5px}
+input.txt{width:100%;background:#0d1620;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.opts{display:grid;gap:7px}label.opt{display:flex;gap:9px;background:#1d2a37;border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;font-size:14.5px}
+label.opt.sel{border-color:var(--accent)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0f1720ee;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center}
+.foot .count{color:var(--dim);font-size:13px}
+.foot button{background:var(--accent);color:#04203a;border:0;border-radius:10px;padding:11px 20px;font-weight:700;font-size:15px}
+.foot button:disabled{opacity:.45}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid var(--line);padding:7px 8px;font-size:13px;vertical-align:top}
+th{background:#1d2a37;color:#cfe6ff}
+.hint{color:var(--dim);font-size:13px}
+.rc{background:#131e28;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.rc.bad{border-color:#5a3a1f;background:#1e1a14}
+.rt{font-size:14px;margin-bottom:6px}
+.rq{font-size:14px;color:#cfe6ff;margin:4px 0;line-height:1.7}
+.ra{font-size:13.5px;color:#a9b8c8;margin:4px 0}
+.rx{font-size:13.5px;line-height:1.75;color:#dfe8f2}
+.rc code{background:#0d1620;border-radius:4px;padding:1px 5px;color:#cfe6ff}
+.pill-ok{color:#39c07f;font-weight:700}.pill-bad{color:#f2b14a;font-weight:700}
+</style></head><body><div class="wrap"><header><h1>诊断小测 · 10 题</h1><div class="sub">只测模拟卷 A 错的那六块；8 分钟。交卷后直接给出正确答案和一句解释，用来分辨「不会」还是「判分误伤」。</div><div class="bar"><i id="bar"></i></div><div class="meta"><span id="prog">已答 0 / 10</span><span id="clock">08:00</span></div></header><div class="q" data-q="m1"><div class="num">第 1 题 · 图遍历</div><div class="stem">无向图 1-2、1-3、2-4、3-4、4-5、5-6，BFS 从 1 出发，d(6) = ?</div><input class="txt" name="m1" inputmode="numeric" autocomplete="off" placeholder="填数字"></div><div class="q" data-q="m2"><div class="num">第 2 题 · 图遍历</div><div class="stem">同一张图，DFS 从 1 出发（邻居按数字序），f(2) = ?</div><input class="txt" name="m2" inputmode="numeric" autocomplete="off" placeholder="填数字"></div><div class="q" data-q="m3"><div class="num">第 3 题 · 拓扑排序</div><div class="stem">边 1→2、1→3、2→4、3→4、4→5，序列 1,2,4,3,5 合法吗？</div><div class="opts"><label class="opt"><input type="radio" name="m3" value="合法"><span>合法</span></label><label class="opt"><input type="radio" name="m3" value="不合法"><span>不合法</span></label></div></div><div class="q" data-q="m4"><div class="num">第 4 题 · 最小生成树</div><div class="stem">三角形 A-B 1、B-C 2、A-C 2，最小生成树总权重 = ?</div><input class="txt" name="m4" inputmode="numeric" autocomplete="off" placeholder="填数字"></div><div class="q" data-q="m5"><div class="num">第 5 题 · 最小生成树</div><div class="stem">同一张三角形，Prim 从 A 开始，第二个加入的顶点是谁？（同权按字母序）</div><input class="txt" name="m5" autocomplete="off" placeholder="填答案"></div><div class="q" data-q="m6"><div class="num">第 6 题 · 最短路</div><div class="stem">s→a 2、s→b 3、b→a −2。用 Dijkstra 跑出来的 d(a) = ?</div><input class="txt" name="m6" inputmode="numeric" autocomplete="off" placeholder="填数字"></div><div class="q" data-q="m7"><div class="num">第 7 题 · 最短路</div><div class="stem">Floyd 里把 k 放到内层会发生什么？</div><div class="opts"><label class="opt"><input type="radio" name="m7" value="同一轮里刚更新的值又被拿来用，结果偏小/出错"><span>同一轮里刚更新的值又被拿来用，结果偏小/出错</span></label><label class="opt"><input type="radio" name="m7" value="没有任何区别"><span>没有任何区别</span></label><label class="opt"><input type="radio" name="m7" value="会多算一次"><span>会多算一次</span></label><label class="opt"><input type="radio" name="m7" value="只影响对角线"><span>只影响对角线</span></label></div></div><div class="q" data-q="m8"><div class="num">第 8 题 · 字符串</div><div class="stem">π(aabaa) = ?（写 5 个数）</div><input class="txt" name="m8" autocomplete="off" placeholder="填答案"></div><div class="q" data-q="m9"><div class="num">第 9 题 · 字符串</div><div class="stem">KMP 在 j 处失配，j 应该变成？</div><div class="opts"><label class="opt"><input type="radio" name="m9" value="π[j−1]"><span>π[j−1]</span></label><label class="opt"><input type="radio" name="m9" value="π[j]"><span>π[j]</span></label><label class="opt"><input type="radio" name="m9" value="j−1"><span>j−1</span></label><label class="opt"><input type="radio" name="m9" value="0"><span>0</span></label></div></div><div class="q" data-q="m10"><div class="num">第 10 题 · 贪心</div><div class="stem">活动 (1,3)、(2,4)、(3,5)，最多能选几个？</div><input class="txt" name="m10" inputmode="numeric" autocomplete="off" placeholder="填数字"></div><div id="done" class="res" style="display:none"><b>结果</b><p id="doneText"></p><div id="resDetail"></div><button id="copyBtn" type="button" style="margin-top:8px;padding:8px 14px;border-radius:9px;border:1px solid #2a4a63;background:#1b3049;color:#cfe6ff;font-size:14px">复制结果发群里</button><button id="redoBtn" type="button" style="margin:8px 0 0 8px;padding:8px 14px;border-radius:9px;border:1px solid #2a4a63;background:#243343;color:#cfe6ff;font-size:14px">重新做一遍</button></div></div><div class="foot"><span class="count" id="cnt">0/10</span><button id="btn" disabled>交卷</button></div><script>
+(function(){
+  var TOTAL = 10, LIMIT = 8*60, start = Date.now(), sent = false;
+  var qs = [].slice.call(document.querySelectorAll('.q'));
+  var bar=document.getElementById('bar'), prog=document.getElementById('prog'),
+      cnt=document.getElementById('cnt'), clock=document.getElementById('clock'), btn=document.getElementById('btn');
+  function answered(q){ var r=q.querySelector('input[type=radio]:checked'), t=q.querySelector('input.txt'); return r?true:(t?t.value.trim().length>0:false); }
+  function refresh(){ var n=0; qs.forEach(function(q){ if(answered(q)) n++; }); bar.style.width=(n/TOTAL*100)+'%';
+    prog.textContent='已答 '+n+' / '+TOTAL; cnt.textContent=n+'/'+TOTAL; btn.disabled=n<TOTAL; }
+  document.addEventListener('input', refresh);
+  document.addEventListener('change', function(e){ var lab=e.target.closest('label.opt');
+    if(lab){ var nm=e.target.name; document.querySelectorAll('label.opt').forEach(function(l){var i=l.querySelector('input'); if(i&&i.name===nm) l.classList.toggle('sel', i.checked);}); }
+    refresh(); });
+  function tick(){ var left=LIMIT-Math.floor((Date.now()-start)/1000);
+    if(left<=0){ clock.textContent='00:00'; submit(true); return; }
+    var m=Math.floor(left/60), s=left%60; clock.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+  var timer = setInterval(tick,1000); tick();
+  var KEY={m1:{"l":["310ca263"],"d":["310ca263"]},m2:{"l":["1ceb2bd7"],"d":["1ceb2bd7"]},m3:{"l":["48d413bf"],"d":[""]},m4:{"l":["360caa42"],"d":["360caa42"]},m5:{"l":["e60c2c52","e60c2c52"],"d":[""]},m6:{"l":["370cabd5"],"d":["370cabd5"]},m7:{"l":["19f26dde"],"d":[""]},m8:{"l":["4ac8197d","4ac8197d"],"d":["4ac8197d","4ac8197d"]},m9:{"l":["9c3fc5a4"],"d":[""]},m10:{"l":["370cabd5"],"d":["370cabd5"]}}, ANS=(function(){
+    var b=atob('eyJtMSI6IHsiYSI6ICI0IiwgImUiOiAiMeKGkjIvMyDkuIDlsYLvvIw0IOS4pOWxgu+8jDUg5LiJ5bGC77yMNiDlm5vlsYLvvJtkIOaVsOaYr+i+ueaVsOOAgiIsICJzIjogIuaXoOWQkeWbviAxLTLjgIExLTPjgIEyLTTjgIEzLTTjgIE0LTXjgIE1LTbvvIxCRlMg5LuOIDEg5Ye65Y+R77yMZCg2KSA9ID8iLCAiZyI6ICLlm77pgY3ljoYifSwgIm0yIjogeyJhIjogIjExIiwgImUiOiAi6LWwIDHihpIy4oaSNOKGkjPvvIwzIOWFiOe7k+adn++8jOWGjSA04oaSNeKGkjYg5Zue5rqv77ybMiDmnIDlkI7nprvlvIDvvIxmKDIpPeaXtumXtOaIs+acgOWkp+OAgiIsICJzIjogIuWQjOS4gOW8oOWbvu+8jERGUyDku44gMSDlh7rlj5HvvIjpgrvlsYXmjInmlbDlrZfluo/vvInvvIxmKDIpID0gPyIsICJnIjogIuWbvumBjeWOhiJ9LCAibTMiOiB7ImEiOiAi5LiN5ZCI5rOVIiwgImUiOiAi6L65IDPihpI0IOimgeaxgiAzIOWcqCA0IOWJjemdou+8jOi/memHjCA0IOWcqOesrCAzIOS9jeOAgTMg5Zyo56ysIDQg5L2N77yM6L+d5Y+N44CCIiwgInMiOiAi6L65IDHihpIy44CBMeKGkjPjgIEy4oaSNOOAgTPihpI044CBNOKGkjXvvIzluo/liJcgMSwyLDQsMyw1IOWQiOazleWQl++8nyIsICJnIjogIuaLk+aJkeaOkuW6jyJ9LCAibTQiOiB7ImEiOiAiMyIsICJlIjogIumAiSBBLUIoMSkgKyDku7vkuIDmnaEgMu+8jOaAuyAz77ybTVNUIOS4jeWUr+S4gOS9huadg+mHjeWUr+S4gOOAgiIsICJzIjogIuS4ieinkuW9oiBBLUIgMeOAgUItQyAy44CBQS1DIDLvvIzmnIDlsI/nlJ/miJDmoJHmgLvmnYPph40gPSA/IiwgImciOiAi5pyA5bCP55Sf5oiQ5qCRIn0sICJtNSI6IHsiYSI6ICJDIiwgImUiOiAi5LuOIEEg55yL5YiwIEEtQigxKeOAgUEtQygyKe+8jOWFiOWKoCBC77yb5YaN55yLIEItQygyKSDkuI4gQS1DKDIpIOWQjOadg++8jOaMiemhtueCueWtl+avjeW6j+WPliBD44CCIiwgInMiOiAi5ZCM5LiA5byg5LiJ6KeS5b2i77yMUHJpbSDku44gQSDlvIDlp4vvvIznrKzkuozkuKrliqDlhaXnmoTpobbngrnmmK/osIHvvJ/vvIjlkIzmnYPmjInlrZfmr43luo/vvIkiLCAiZyI6ICLmnIDlsI/nlJ/miJDmoJEifSwgIm02IjogeyJhIjogIjIiLCAiZSI6ICJEaWprc3RyYSDlhYjlrprmrbsgYT0y77yM5LmL5ZCO5Y+R546wIDPiiJIyPTEg5Lmf5pS55LiN5LqG77yb55yf5YC85pivIDEg4oCU4oCUIOi0n+adg+S4jeiDveeUqCBEaWprc3RyYeOAgiIsICJzIjogInPihpJhIDLjgIFz4oaSYiAz44CBYuKGkmEg4oiSMuOAgueUqCBEaWprc3RyYSDot5Hlh7rmnaXnmoQgZChhKSA9ID8iLCAiZyI6ICLmnIDnn63ot68ifSwgIm03IjogeyJhIjogIuWQjOS4gOi9rumHjOWImuabtOaWsOeahOWAvOWPiOiiq+aLv+adpeeUqO+8jOe7k+aenOWBj+Wwjy/lh7rplJkiLCAiZSI6ICJEKGspIOWPquiDveS+nei1liBEKGviiJIxKe+8jGsg5b+F6aG75pyA5aSW5bGC44CCIiwgInMiOiAiRmxveWQg6YeM5oqKIGsg5pS+5Yiw5YaF5bGC5Lya5Y+R55Sf5LuA5LmI77yfIiwgImciOiAi5pyA55+t6LevIn0sICJtOCI6IHsiYSI6ICIwLDEsMCwxLDIiLCAiZSI6ICJh4oaSMO+8m2Fh4oaSMe+8m2FhYuKGkjDvvJthYWJh4oaSMe+8m2FhYmFh4oaSMuOAgiIsICJzIjogIs+AKGFhYmFhKSA9ID/vvIjlhpkgNSDkuKrmlbDvvIkiLCAiZyI6ICLlrZfnrKbkuLIifSwgIm05IjogeyJhIjogIs+AW2riiJIxXSIsICJlIjogIuWbnumAgOWIsOOAjOW3suWMuemFjeWJjee8gOOAjeeahCBib3JkZXIg6ZW/5bqm77yM5pivIM+AW2riiJIxXe+8jOS4jeaYryDPgFtqXeOAgiIsICJzIjogIktNUCDlnKggaiDlpITlpLHphY3vvIxqIOW6lOivpeWPmOaIkO+8nyIsICJnIjogIuWtl+espuS4siJ9LCAibTEwIjogeyJhIjogIjIiLCAiZSI6ICLmjInnu5PmnZ/ml7bpl7TvvJooMSwzKSDpgInvvIwoMiw0KSDkuI7lroPph43lj6Dot7Pov4fvvIwoMyw1KSDotbfngrkgMyDiiaUgMyDpgIkg4oaSIDIg5Liq44CCIiwgInMiOiAi5rS75YqoICgxLDMp44CBKDIsNCnjgIEoMyw1Ke+8jOacgOWkmuiDvemAieWHoOS4qu+8nyIsICJnIjogIui0quW/gyJ9fQ=='), u=new Uint8Array(b.length);
+    for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8').decode(u));
+  })();
+  function loose(v){ var t=String(v==null?'':v).replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).toLowerCase();
+    return t.replace(/[^a-z0-9\u4e00-\u9fff]/g,''); }
+  function digitsOf(v){ var m=String(v==null?'':v).match(/\d+/g); return m?m.join(''):''; }
+  function fnv1a(s){ var h=0x811c9dc5; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return ('0000000'+h.toString(16)).slice(-8); }
+  function collect(){ var o={}; qs.forEach(function(q){ var id=q.getAttribute('data-q');
+    var r=q.querySelector('input[type=radio]:checked'), t=q.querySelector('input.txt'); o[id]= r?r.value:(t?t.value.trim():''); }); return o; }
+  function paint(ans, elapsed, note){
+    var score=0, wrong=[], cards=[], ids=Object.keys(KEY);
+    ids.forEach(function(id){
+      var raw=ans[id]||'', ok=KEY[id].l.indexOf(fnv1a(loose(raw)))>=0;
+      if(!ok){ var dg=digitsOf(raw); if(dg && KEY[id].d.indexOf(fnv1a(dg))>=0) ok=true; }
+      if(ok) score+=10; else wrong.push(id);
+      cards.push({ok:ok, html:'<div class="rc '+(ok?'':'bad')+'" data-ok="'+(ok?1:0)+'">'+
+        '<div class="rt"><b>'+id+' · '+ANS[id].g+'</b> <span class="'+(ok?'pill-ok':'pill-bad')+'">'+(ok?'✓ 对':'✗ 错')+'</span></div>'+
+        '<div class="rq">'+ANS[id].s+'</div>'+
+        '<div class="ra">你的答案：'+(raw?'<code>'+String(raw).replace(/[<>&]/g,'')+'</code>':'（空）')+
+        '　正确答案：<code>'+ANS[id].a+'</code></div>'+
+        '<div class="rx">'+ANS[id].e+'</div></div>'});
+    });
+    cards.sort(function(a,b){ return (a.ok?1:0)-(b.ok?1:0); });
+    var mm=Math.floor(elapsed/60), ss=elapsed%60;
+    qs.forEach(function(x){ x.style.display='none'; });
+    document.getElementById('done').style.display='block';
+    document.getElementById('doneText').innerHTML='<b style="font-size:24px">'+score+' / 100</b>'+
+      '<div style="color:#93a4b5;font-size:13px">'+(note?note+' · ':'')+'用时 '+mm+' 分 '+ss+' 秒 · 错 '+wrong.length+' 题'+
+      (wrong.length?'：'+wrong.join('、'):'')+'</div>';
+    document.getElementById('resDetail').innerHTML=cards.map(function(c){return c.html;}).join('')+
+      '<p class="hint">这五个考点都有完整例子：<a href="pages/lessons.html" style="color:#3ea6ff">错题讲解 · 五个洞</a>（d/f、Prim 同权、负权、π、Johnson）。</p>';
+    btn.textContent='已交卷'; btn.disabled=true;
+    window.scrollTo({top:0,behavior:'smooth'});
+    return {score:score, wrong:wrong};
+  }
+  function submit(auto){
+    if(sent) return; var ans=collect(), n=qs.filter(answered).length;
+    if(!auto && n<TOTAL && !confirm('还有 '+(TOTAL-n)+' 题没答，确定交卷？')) return;
+    sent=true; btn.disabled=true; btn.textContent='判分中…';
+    var elapsed=Math.floor((Date.now()-start)/1000);
+    var r=paint(ans, elapsed, '');
+    try{ localStorage.setItem('cps-mini-last', JSON.stringify({score:r.score,at:new Date().toLocaleString(),elapsed:elapsed,answers:ans,wrong:r.wrong})); }catch(e){}
+    clearInterval(timer);
+  }
+  btn.addEventListener('click', function(){ submit(false); });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var t=document.getElementById('doneText').innerText+'\n'+document.getElementById('resDetail').innerText;
+    if(navigator.clipboard) navigator.clipboard.writeText(t); this.textContent='已复制';
+  });
+  document.getElementById('redoBtn').addEventListener('click', function(){
+    try{ localStorage.removeItem('cps-mini-last'); }catch(e){}
+    location.reload();
+  });
+  refresh();
+  (function restore(){
+    var s=null;
+    try{ s=JSON.parse(localStorage.getItem('cps-mini-last')||'null'); }catch(e){}
+    if(s && s.answers){
+      sent=true; clearInterval(timer); clock.textContent='已交卷';
+      prog.textContent='已交卷（上次 '+s.at+'）'; cnt.textContent=''; bar.style.width='100%';
+      paint(s.answers, s.elapsed||0, '上次交卷 '+s.at);
+    }
+  })();
+})();
+</script></body></html>
