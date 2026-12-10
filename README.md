@@ -9,6 +9,7 @@
 - `drill.html` 随机生成 BFS/DFS/拓扑/Prim 手算题
 - `mcq-en.html` / `mcq.html` 选择题海（英/中）
 - `mst.html` Kruskal + Prim 专练
+- `pages/final2025.html` 2025 Fall 期末卷答法（Java 代码题、Floyd 路径还原、Dijkstra 的 S 集）
 - `pages/` 概念词典、复杂度专项、清单、错题讲解、Johnson 动画等
 
 ## 说明

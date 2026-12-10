@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 2025 期末卷 · 答法</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2430;font-family:"Microsoft YaHei",Segoe UI,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e2e8f5;padding:10px 20px;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.nav a{color:#2f5fd0;text-decoration:none}
+header{background:#1d2b4f;color:#fff;padding:20px 24px}
+header h1{margin:0 0 6px;font-size:20px}
+header p{margin:0;color:#c9d6f2;font-size:13px}
+.wrap{max-width:1020px;margin:0 auto;padding:16px 20px 48px}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0;box-shadow:0 2px 9px #0000000d}
+.card h2{font-size:17px;margin:0 0 8px;color:#1d2b4f}
+.card h3{font-size:14.5px;margin:14px 0 6px;color:#2f4a7a}
+.card p,.card li{font-size:14px;line-height:1.85}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #dbe3f2;padding:6px 8px;font-size:13px;text-align:left;vertical-align:top}
+th{background:#eef3fb}
+code,pre{background:#f0f3f9;border-radius:5px;font-family:Consolas,monospace;font-size:13px}
+pre{padding:10px 12px;overflow-x:auto;line-height:1.55}
+.rule{background:#eef5ff;border-left:4px solid #2f6fed;padding:9px 12px;border-radius:6px;font-size:14px;margin:6px 0 10px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+.ok{background:#eefaf3;border-left:4px solid #2f9e6a;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
+</style></head><body>
+<div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/final2025.html">2025 期末卷答法</a><a href="../pages/complexity.html">复杂度专项</a><a href="../mst.html">MST 专练</a><a href="../drill.html">刷题机</a></div>
+<header><h1>2025 Fall 期末卷 · 答法拆解</h1><p>Wenzhou-Kean University · CPS3440 Analysis of Algorithms · Final Examination（2 小时，闭卷）。按这份卷子把「怎么答」写出来，重点补我们没练过的三块。</p></header>
+<div class="wrap">
+
+<div class="card">
+<h2>卷面地图（100 分）</h2>
+<table>
+<tr><th>题</th><th>分值</th><th>考什么</th><th>我们对应的材料</th></tr>
+<tr><td>P1 判断</td><td>4</td><td>MST 与最短路的关系；最短路的子路径最优</td><td>本页 D 段</td></tr>
+<tr><td>P2 填空</td><td>4</td><td>Prim(min-heap) / Kruskal / Floyd / Johnson 的复杂度</td><td>复杂度专项</td></tr>
+<tr><td>P3 填空</td><td>4</td><td>Dijkstra / Bellman-Ford / DAG 最短路的复杂度</td><td>复杂度专项</td></tr>
+<tr><td>P4 Java</td><td>10</td><td>邻接矩阵求入度；DP 递推序列</td><td><b>本页 B1（缺口）</b></td></tr>
+<tr><td>P5 拓扑</td><td>10</td><td>DFS 的 d/f + 按 f 倒序的拓扑序</td><td>DFS 动画 / 刷题机</td></tr>
+<tr><td>P6 Dijkstra</td><td>10</td><td>d/π 表 + 集合 S</td><td><b>本页 B3（缺口）</b></td></tr>
+<tr><td>P7 Floyd</td><td>10</td><td>给 D 和 π，打印 5 条具体路径与距离</td><td><b>本页 B2（缺口）</b></td></tr>
+<tr><td>P8 Kruskal</td><td>10</td><td>画 MST + 是否可能有多棵 MST</td><td>MST 专练</td></tr>
+<tr><td>P9 Dijkstra</td><td>10</td><td>换源点再跑一次（同 P6）</td><td>本页 B3</td></tr>
+<tr><td>P10 Prim</td><td>10</td><td>从 7 开始填 π 和 key</td><td>MST 专练</td></tr>
+<tr><td>P11 选择</td><td>18</td><td>概念与复杂度</td><td>选择题海（英/中）</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>B1 · Java 代码题（P4）</h2>
+<div class="rule">这类题不看注释看结构：<b>方法签名正确 + 双重/单重循环 + 返回数组 + 写出运行时间</b>。老师给的是 Java，就用 Java 写，别写伪代码。</div>
+
+<h3>(a) 邻接矩阵求每个顶点的入度</h3>
+<pre>public static int[] inDegrees(int[][] a) {
+    int n = a.length;
+    int[] deg = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++)
+            if (a[i][j] != 0)      // 有边 i -&gt; j
+                deg[j]++;          // 入度记在终点上
+    return deg;
+}</pre>
+<p>运行时间：<b>O(V²)</b>（双重循环扫整个矩阵）。</p>
+<div class="warn">易错：把入度加到 deg[i]（那是出度）；忘了判断 0（无边的格子是 0 或 ∞）；返回类型写成 void。</div>
+
+<h3>(b) DP 算递推序列 A[n]</h3>
+<p>题目：A[1]=A[2]=1，B[1]=B[2]=2；n&gt;2 时 A[n]=B[n−1]+A[n−2]，B[n]=A[n−1]+B[n−2]。</p>
+<pre>public static int[] DP(int n) {
+    int[] A = new int[n + 1];
+    int[] B = new int[n + 1];
+    A[1] = 1; B[1] = 2;
+    if (n &gt;= 2) { A[2] = 1; B[2] = 2; }
+    for (int i = 3; i &lt;= n; i++) {
+        A[i] = B[i - 1] + A[i - 2];
+        B[i] = A[i - 1] + B[i - 2];
+    }
+    int[] res = new int[n];
+    for (int i = 1; i &lt;= n; i++) res[i - 1] = A[i];
+    return res;
+}</pre>
+<p>时间 <b>O(n)</b>、空间 <b>O(n)</b>；如果只要 A[n]，可以只存最近两项，空间降到 O(1)。</p>
+<div class="warn">易错：数组开 n 却用下标 n（越界）；两个序列互相依赖时只算了一个；n=1/2 的边界没处理。</div>
+</div>
+
+<div class="card">
+<h2>B2 · Floyd 的 π 矩阵怎么还原路径（P7）</h2>
+<div class="rule">π[i][j] 记的是「从 i 到 j 的最短路上，j 的前一个点」。打印 i→j 的路径就是一路往回收：从 j 往前找 π，直到回到 i。</div>
+<pre>void printPath(int[][] pi, int i, int j) {
+    if (i == j) { System.out.print(i); return; }
+    if (pi[i][j] == NIL) { System.out.print("no path"); return; }
+    printPath(pi, i, pi[i][j]);   // 先打印前半段
+    System.out.print(" -&gt; " + j);
+}
+// 距离直接读 D[i][j]</pre>
+<p>例子：1→4 的最短路是 1→2→3→4（权 3+2+1=6）。那么 π[1][4]=3、π[1][3]=2、π[1][2]=1；<br>
+printPath(1,4) 先递归到 3 → 再递归到 2 → 再递归到 1（打印 1），回来打印 2、3、4，得到 <b>1 -&gt; 2 -&gt; 3 -&gt; 4</b>。</p>
+<div class="ok">答题格式：题目要 5 对，就写「1 → 4：1-2-3-4，distance 6」这样一行一对；距离直接抄 D 矩阵，别自己再算。</div>
+<div class="warn">易错：把 π 当成「下一个点」（方向反了）；路径里漏掉起点或终点；D 和 π 用了不同轮次的结果。</div>
+</div>
+
+<div class="card">
+<h2>B3 · Dijkstra 的 d/π 表 + 集合 S（P6/P9）</h2>
+<div class="rule">每轮做三件事：① 从未定点的点里挑 d 最小的；② 把它加进 <b>S</b>；③ 用它松弛邻居，更新 d 和 π。表格里 S 写在「已确定的点」那一列，按加入顺序排。</div>
+<p>例：s→a 2、s→b 5、a→b 3，源点 s。</p>
+<table>
+<tr><th>轮</th><th>挑出的点</th><th>d(s)</th><th>d(a)</th><th>d(b)</th><th>S</th></tr>
+<tr><td>初始</td><td>—</td><td>0</td><td>∞</td><td>∞</td><td>{ }</td></tr>
+<tr><td>1</td><td>s</td><td>0</td><td>2</td><td>5</td><td>{ s }</td></tr>
+<tr><td>2</td><td>a</td><td>0</td><td>2</td><td>5（2+3=5，不变）</td><td>{ s, a }</td></tr>
+<tr><td>3</td><td>b</td><td>0</td><td>2</td><td>5</td><td>{ s, a, b }</td></tr>
+</table>
+<p>π：a←s、b←s；最后一行就是答案，S 按加入顺序写。</p>
+<div class="warn">易错：S 里漏掉源点；把「d 最小的未定点」挑成「编号最小的」；松弛时忘了比较（新路径更短才更新 d 和 π）。</div>
+<div class="ok">两题（P6/P9）只是换源点，模板完全一样；换源点后 π 和 S 都要重来。</div>
+</div>
+
+<div class="card">
+<h2>C · 可以直接背的填空（P2/P3）</h2>
+<table>
+<tr><th>问</th><th>答案</th><th>备注</th></tr>
+<tr><td>Prim，min-heap</td><td>O(E lg V)</td><td>每边一次 decrease-key</td></tr>
+<tr><td>Kruskal</td><td>O(E lg V) 或 O(E lg E)</td><td>排序主导，两者同阶</td></tr>
+<tr><td>Floyd–Warshall</td><td>Θ(V³)</td><td>三重循环</td></tr>
+<tr><td>Johnson</td><td>O(V² lg V + VE)</td><td>BF 一次 + V 次 Dijkstra</td></tr>
+<tr><td>Dijkstra</td><td>O(E lg V)（数组版 O(V²)）</td><td>看题目有没有说 heap</td></tr>
+<tr><td>Bellman–Ford</td><td>O(VE)</td><td>V−1 轮</td></tr>
+<tr><td>DAG-Shortest-Path</td><td>O(V+E)</td><td>拓扑序一遍</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>D · 两道判断（P1）</h2>
+<p><b>(1) 「T 是 MST，则 T 中任意两点的路径都是 G 中的最短路」→ False。</b><br>
+理由：MST 最小化的是「所有边权之和」，不是任意两点之间的距离。反例：正方形 A-B、B-C、C-D、D-A 四条边权重都是 1。MST 任取其中三条（比如 A-B、B-C、C-D），树上 A 到 D 要走 3 条边（权重 3），而 G 里有直连边 A-D 权重 1 —— 树上路径不是最短路。一句话答题：MST 优化总权重，不优化点对距离。</p>
+<p><b>(2) 「最短路 p 的任意子路径也是对应两点间的最短路」→ True。</b><br>
+理由：最优子结构。若子路径不是最短，把它换掉会得到更短的整条路，矛盾。</p>
+</div>
+
+<div class="card">
+<h2>E · 每题起手式（考场上照着做）</h2>
+<ol>
+<li><b>P1</b>：先判断题目在说「总权重」还是「点对距离」——这是唯一区分点。</li>
+<li><b>P2/P3</b>：先看有没有说 heap；没说的 Dijkstra 写 O(E lg V)，旁边注「数组版 O(V²)」。</li>
+<li><b>P4</b>：先写方法签名和循环骨架，再补判断；最后一行写运行时间。</li>
+<li><b>P5</b>：先 DFS 记 d/f，再按 f 从大到小抄一遍；别直接按字母序写。</li>
+<li><b>P6/P9</b>：画表（轮 / 挑出 / d 各列 / S），每轮只做「挑最小→入 S→松弛」三件事。</li>
+<li><b>P7</b>：先读 D 得距离，再用 π 递归还原路径；写完倒着验一遍。</li>
+<li><b>P8</b>：Kruskal 按权升序加边、成环跳过；「多棵 MST」答 agree，并说「等权边导致选择不唯一，但总权重相同」。</li>
+<li><b>P10</b>：先写 key 初始（源 0，其余 ∞），每轮更新 key 和 π，最后抄 π。</li>
+<li><b>P11</b>：概念题优先排除「把 MST 和最短路混在一起」的选项。</li>
+</ol>
+</div>
+
+<div class="card" style="color:#5a6a85;font-size:12.5px">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>按 2025 Fall 期末原卷结构整理的答题方法，不含原卷题目与官方答案。</div>
+</div></body></html>
