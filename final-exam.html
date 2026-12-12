@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 期末模拟卷 · 自动判分</title>
+<link rel="stylesheet" href="final-style.css">
+</head><body>
+<header class="top">
+  <h1>CPS3440 期末模拟卷（2025 Fall 结构）</h1>
+  <div class="sub">11 题 100 分 · 2 小时 · 交卷自动判分并逐空对照 · 英文原题，讲解中文 · <a href="index.html">回复习台</a> · <a href="pages/final2025.html">答法拆解</a></div>
+</header>
+<div class="bar">
+  <span>剩余 <b id="clock">--:--</b></span>
+  <span class="dim">已答 <b id="cnt">0</b></span>
+  <span class="sp"></span>
+  <button class="ghost" id="btnPrint">打印</button>
+  <button class="ghost" id="btnReset">重做</button>
+  <button class="primary" id="btnSubmit">交卷判分</button>
+</div>
+<div class="wrap">
+  <div id="paper"></div>
+  <div id="review"></div>
+  <div class="foot">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>
+  本卷按 2025 Fall 期末卷的题型与配分自行出题，数值与图形均为随机生成，不含原卷题目；判分在本机浏览器完成，成绩不入库。</div>
+</div>
+<script src="final-core.js"></script>
+<script src="final-paper.js"></script>
+<script>
+(function(){
+  var SEED = 20251212, LIMIT = 7200, left = LIMIT, timer = null, submitted = false;
+  var paper, start;
+
+  function el(id){ return document.getElementById(id); }
+  function gather(){
+    var vals = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#paper input'), function(inp){
+      if (!inp.name) return;
+      if (inp.type === 'radio') { if (inp.checked) vals[inp.name] = inp.value; }
+      else vals[inp.name] = inp.value;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#paper textarea'), function(t){
+      if (t.name) vals[t.name] = t.value;
+    });
+    return function(name){ return vals[name] === undefined ? '' : vals[name]; };
+  }
+  function countAnswered(){
+    var n = 0, seen = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#paper input, #paper textarea'), function(inp){
+      if (!inp.name || seen[inp.name]) return;
+      if (inp.type === 'radio') {
+        if (document.querySelector('#paper input[name="' + inp.name + '"]:checked')) { seen[inp.name] = 1; n++; }
+      } else if (String(inp.value).trim()) { seen[inp.name] = 1; n++; }
+    });
+    return n;
+  }
+  function tick(){
+    var s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    var rest = LIMIT - s;
+    el('clock').textContent = String(Math.floor(rest / 60)).padStart(2, '0') + ':' + String(rest % 60).padStart(2, '0');
+    el('cnt').textContent = countAnswered();
+    if (rest <= 0 && !submitted) submit(true);
+  }
+  function submit(auto){
+    if (submitted) return;
+    submitted = true;
+    clearInterval(timer);
+    var res = FinalPaper.gradePaper(paper, gather());
+    Array.prototype.forEach.call(document.querySelectorAll('#paper input, #paper textarea'), function(x){ x.disabled = true; });
+    el('review').innerHTML = FinalPaper.renderReview(paper, res);
+    el('btnSubmit').disabled = true;
+    try {
+      localStorage.setItem('cps-final-exam-last', JSON.stringify({ at: new Date().toLocaleString(), score: res.score, seed: SEED, auto: !!auto }));
+    } catch (e) {}
+    el('review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function boot(){
+    submitted = false;
+    el('review').innerHTML = '';
+    el('btnSubmit').disabled = false;
+    paper = FinalPaper.buildPaper(SEED);
+    el('paper').innerHTML = FinalPaper.renderPaper(paper);
+    start = Date.now();
+    clearInterval(timer);
+    timer = setInterval(tick, 1000);
+    tick();
+    document.querySelectorAll('#paper input, #paper textarea').forEach(function(x){
+      x.addEventListener('input', function(){ el('cnt').textContent = countAnswered(); });
+      x.addEventListener('change', function(){ el('cnt').textContent = countAnswered(); });
+    });
+    try {
+      var last = JSON.parse(localStorage.getItem('cps-final-exam-last') || 'null');
+      if (last) el('cnt').title = '上次：' + last.score + ' 分（' + last.at + '）';
+    } catch (e) {}
+  }
+  el('btnSubmit').addEventListener('click', function(){ submit(false); });
+  el('btnReset').addEventListener('click', function(){ if (confirm('清空当前作答，重新开始 2 小时计时？')) boot(); });
+  el('btnPrint').addEventListener('click', function(){ window.print(); });
+  window.addEventListener('beforeunload', function(e){ if (!submitted && countAnswered() > 0) { e.preventDefault(); e.returnValue = ''; } });
+  boot();
+})();
+</script>
+</body></html>

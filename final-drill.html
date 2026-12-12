@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 期末刷题机 · 难度对标真题</title>
+<link rel="stylesheet" href="final-style.css">
+</head><body>
+<header class="top">
+  <h1>CPS3440 期末刷题机</h1>
+  <div class="sub">每套都是 11 题 100 分、结构与 2025 Fall 期末卷一致：判断 / 复杂度 / Java 代码 / DFS 拓扑 / Dijkstra×2 / Floyd / Kruskal / Prim / 选择。图与数值每套随机，交卷自动判分。· <a href="index.html">回复习台</a> · <a href="final-exam.html">固定模拟卷</a></div>
+</header>
+<div class="bar">
+  <span>第 <b id="setno">1</b> 套 · 已答 <b id="cnt">0</b></span>
+  <span class="sp"></span>
+  <button class="ghost" id="btnPrint">打印</button>
+  <button class="ghost" id="btnNew">换一套</button>
+  <button class="primary" id="btnSubmit">交卷判分</button>
+</div>
+<div class="wrap">
+  <div id="paper"></div>
+  <div id="review"></div>
+  <section class="qcard" id="histbox" style="display:none">
+    <h3>历史成绩</h3>
+    <ul class="hist" id="hist"></ul>
+  </section>
+  <div class="foot">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>
+  题目按 2025 Fall 期末卷题型自动生成，图形与数值均为随机；判分在本机浏览器完成，成绩只存本机 localStorage。</div>
+</div>
+<script src="final-core.js"></script>
+<script src="final-paper.js"></script>
+<script>
+(function(){
+  var paper = null, submitted = false, setno = 1;
+
+  function el(id){ return document.getElementById(id); }
+  function gather(){
+    var vals = {};
+    document.querySelectorAll('#paper input').forEach(function(inp){
+      if (!inp.name) return;
+      if (inp.type === 'radio') { if (inp.checked) vals[inp.name] = inp.value; }
+      else vals[inp.name] = inp.value;
+    });
+    document.querySelectorAll('#paper textarea').forEach(function(t){ if (t.name) vals[t.name] = t.value; });
+    return function(name){ return vals[name] === undefined ? '' : vals[name]; };
+  }
+  function countAnswered(){
+    var n = 0, seen = {};
+    document.querySelectorAll('#paper input, #paper textarea').forEach(function(inp){
+      if (!inp.name || seen[inp.name]) return;
+      if (inp.type === 'radio') {
+        if (document.querySelector('#paper input[name="' + inp.name + '"]:checked')) { seen[inp.name] = 1; n++; }
+      } else if (String(inp.value).trim()) { seen[inp.name] = 1; n++; }
+    });
+    return n;
+  }
+  function hist(){
+    try { return JSON.parse(localStorage.getItem('cps-final-drill-hist') || '[]'); } catch (e) { return []; }
+  }
+  function renderHist(){
+    var list = hist();
+    if (!list.length) { el('histbox').style.display = 'none'; return; }
+    el('histbox').style.display = 'block';
+    el('hist').innerHTML = list.slice(0, 8).map(function(h){
+      return '<li>' + h.at + ' · <b>' + h.score + '</b> / 100 · seed ' + h.seed + '</li>';
+    }).join('');
+  }
+  function submit(){
+    if (submitted) return;
+    var answered = countAnswered();
+    if (answered < 5 && !confirm('只答了 ' + answered + ' 个空，确定交卷？')) return;
+    submitted = true;
+    var res = FinalPaper.gradePaper(paper, gather());
+    document.querySelectorAll('#paper input, #paper textarea').forEach(function(x){ x.disabled = true; });
+    el('review').innerHTML = FinalPaper.renderReview(paper, res);
+    el('btnSubmit').disabled = true;
+    var list = hist();
+    list.unshift({ at: new Date().toLocaleString(), score: res.score, seed: paper.seed });
+    try { localStorage.setItem('cps-final-drill-hist', JSON.stringify(list.slice(0, 30))); } catch (e) {}
+    renderHist();
+    el('review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function build(seed){
+    submitted = false;
+    el('review').innerHTML = '';
+    el('btnSubmit').disabled = false;
+    paper = FinalPaper.buildPaper(seed);
+    el('paper').innerHTML = FinalPaper.renderPaper(paper);
+    el('cnt').textContent = '0';
+    el('setno').textContent = String(setno);
+    document.querySelectorAll('#paper input, #paper textarea').forEach(function(x){
+      var f = function(){ el('cnt').textContent = countAnswered(); };
+      x.addEventListener('input', f);
+      x.addEventListener('change', f);
+    });
+  }
+  el('btnSubmit').addEventListener('click', submit);
+  el('btnNew').addEventListener('click', function(){
+    if (!submitted && countAnswered() > 0 && !confirm('当前这作答还没交卷，换一套就丢弃，确定？')) return;
+    setno++;
+    build((Math.random() * 1e9) >>> 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  el('btnPrint').addEventListener('click', function(){ window.print(); });
+  build((Math.random() * 1e9) >>> 0);
+  renderHist();
+})();
+</script>
+</body></html>
