@@ -24,7 +24,7 @@ pre{padding:10px 12px;overflow-x:auto;line-height:1.55}
 .ok{background:#eefaf3;border-left:4px solid #2f9e6a;padding:9px 12px;border-radius:6px;font-size:13.5px;margin-top:8px}
 </style></head><body>
 <div class="nav"><a href="../index.html">复习台首页</a><a href="../pages/final2025.html">2025 期末卷答法</a><a href="../pages/complexity.html">复杂度专项</a><a href="../mst.html">MST 专练</a><a href="../drill.html">刷题机</a></div>
-<header><h1>2025 Fall 期末卷 · 答法拆解</h1><p>Wenzhou-Kean University · CPS3440 Analysis of Algorithms · Final Examination（2 小时，闭卷）。按这份卷子把「怎么答」写出来，重点补我们没练过的三块。</p></header>
+<header><h1>2025 Fall 期末卷 · 答法拆解</h1><p>Wenzhou-Kean University · CPS3440 Analysis of Algorithms · Final Examination（2 小时，闭卷）。按这份卷子把「怎么答」写出来，重点补我们没练过的三块。<br>下文所有数值答案均已对照老师给的官方解答核对过。</p></header>
 <div class="wrap">
 
 <div class="card">
@@ -79,6 +79,7 @@ pre{padding:10px 12px;overflow-x:auto;line-height:1.55}
 }</pre>
 <p>时间 <b>O(n)</b>、空间 <b>O(n)</b>；如果只要 A[n]，可以只存最近两项，空间降到 O(1)。</p>
 <div class="warn">易错：数组开 n 却用下标 n（越界）；两个序列互相依赖时只算了一个；n=1/2 的边界没处理。</div>
+<div class="ok">官方答案的写法：数组开 n，用 A[0]、A[1] 存前两项，循环从 i=2 到 n-1，先算 B[i] 再算 A[i]，n==1 / n==2 各自提前 return。下标基准跟你习惯的可能差 1，按题目给的数组边界写就不会错。</div>
 </div>
 
 <div class="card">
@@ -91,9 +92,12 @@ pre{padding:10px 12px;overflow-x:auto;line-height:1.55}
     System.out.print(" -&gt; " + j);
 }
 // 距离直接读 D[i][j]</pre>
-<p>例子：1→4 的最短路是 1→2→3→4（权 3+2+1=6）。那么 π[1][4]=3、π[1][3]=2、π[1][2]=1；<br>
-printPath(1,4) 先递归到 3 → 再递归到 2 → 再递归到 1（打印 1），回来打印 2、3、4，得到 <b>1 -&gt; 2 -&gt; 3 -&gt; 4</b>。</p>
-<div class="ok">答题格式：题目要 5 对，就写「1 → 4：1-2-3-4，distance 6」这样一行一对；距离直接抄 D 矩阵，别自己再算。</div>
+<h3>照着 2025 卷的 π 矩阵走一遍</h3>
+<p>求 1→11。查 π[1][11] = 12，说明 11 的前驱是 12；再查 π[1][12] = 8 → π[1][8] = 7 → π[1][7] = 2 → π[1][2] = 1，回到起点停。<br>
+把这一串倒过来写：<b>1 → 2 → 7 → 8 → 12 → 11</b>，距离直接读 D[1][11] = <b>24</b>。</p>
+<p>同一张矩阵里另外几对的官方答案（可用来验自己）：<br>
+2→9：2-7-8-9，19　·　6→11：6-4-8-12-11，26　·　10→9：10-12-11-9，19　·　7→11：7-8-12-11，14</p>
+<div class="ok">答题格式：一行一对，「1→11：1-2-7-8-12-11，distance 24」。距离只抄 D，不自己加；路径写完从终点倒着念一遍，能顺着 π 念回起点就没错。</div>
 <div class="warn">易错：把 π 当成「下一个点」（方向反了）；路径里漏掉起点或终点；D 和 π 用了不同轮次的结果。</div>
 </div>
 
@@ -109,6 +113,10 @@ printPath(1,4) 先递归到 3 → 再递归到 2 → 再递归到 1（打印 1�
 <tr><td>3</td><td>b</td><td>0</td><td>2</td><td>5</td><td>{ s, a, b }</td></tr>
 </table>
 <p>π：a←s、b←s；最后一行就是答案，S 按加入顺序写。</p>
+<h3>2025 卷的两个 S（官方答案，用来对表）</h3>
+<p>P6 源点 s：S = { s, y, z, t, x, r }；最终 d：r 13、s 0、t 8、x 9、y 5、z 7；π：r←z、s←NIL、t←y、x←t、y←s、z←y。<br>
+P9 源点 C：S = { C, D, E, I, H, A, J, F, B, L, G, K }；最终 d：A 15、B 18、C 0、D 6、E 7、F 17、G 25、H 14、I 13、J 16、K 26、L 20。<br>
+注意 P9 的 S 不是字母序，是「每轮 d 最小」的真实加入顺序 —— 写字母序会直接丢分。</p>
 <div class="warn">易错：S 里漏掉源点；把「d 最小的未定点」挑成「编号最小的」；松弛时忘了比较（新路径更短才更新 d 和 π）。</div>
 <div class="ok">两题（P6/P9）只是换源点，模板完全一样；换源点后 π 和 S 都要重来。</div>
 </div>
@@ -117,11 +125,11 @@ printPath(1,4) 先递归到 3 → 再递归到 2 → 再递归到 1（打印 1�
 <h2>C · 可以直接背的填空（P2/P3）</h2>
 <table>
 <tr><th>问</th><th>答案</th><th>备注</th></tr>
-<tr><td>Prim，min-heap</td><td>O(E lg V)</td><td>每边一次 decrease-key</td></tr>
-<tr><td>Kruskal</td><td>O(E lg V) 或 O(E lg E)</td><td>排序主导，两者同阶</td></tr>
-<tr><td>Floyd–Warshall</td><td>Θ(V³)</td><td>三重循环</td></tr>
-<tr><td>Johnson</td><td>O(V² lg V + VE)</td><td>BF 一次 + V 次 Dijkstra</td></tr>
-<tr><td>Dijkstra</td><td>O(E lg V)（数组版 O(V²)）</td><td>看题目有没有说 heap</td></tr>
+<tr><td>Prim，min-heap</td><td>O((V+E) lg V)</td><td>官方就写这个形式</td></tr>
+<tr><td>Kruskal</td><td>O(E lg E) 或 O(E lg V)</td><td>排序主导，两者同阶，两种都被接受</td></tr>
+<tr><td>Floyd–Warshall</td><td>O(V³)</td><td>三重循环</td></tr>
+<tr><td>Johnson</td><td>O(VE + V² lg V)</td><td>BF 一次 + V 次 Dijkstra</td></tr>
+<tr><td>Dijkstra</td><td>O(E + V lg V) 或 O((V+E) lg V)</td><td>官方两种写法都算对；数组版 O(V²)</td></tr>
 <tr><td>Bellman–Ford</td><td>O(VE)</td><td>V−1 轮</td></tr>
 <tr><td>DAG-Shortest-Path</td><td>O(V+E)</td><td>拓扑序一遍</td></tr>
 </table>
@@ -131,24 +139,24 @@ printPath(1,4) 先递归到 3 → 再递归到 2 → 再递归到 1（打印 1�
 <h2>D · 两道判断（P1）</h2>
 <p><b>(1) 「T 是 MST，则 T 中任意两点的路径都是 G 中的最短路」→ False。</b><br>
 理由：MST 最小化的是「所有边权之和」，不是任意两点之间的距离。反例：正方形 A-B、B-C、C-D、D-A 四条边权重都是 1。MST 任取其中三条（比如 A-B、B-C、C-D），树上 A 到 D 要走 3 条边（权重 3），而 G 里有直连边 A-D 权重 1 —— 树上路径不是最短路。一句话答题：MST 优化总权重，不优化点对距离。</p>
-<p><b>(2) 「最短路 p 的任意子路径也是对应两点间的最短路」→ True。</b><br>
-理由：最优子结构。若子路径不是最短，把它换掉会得到更短的整条路，矛盾。</p>
+<p><b>(2) 「把 G 里每条边的权都翻倍得到 G'，则 p 仍是 G' 中 s 到 t 的最短路」→ True。</b><br>
+理由：每条边的权都乘 2，等于任何一条 s→t 路径的权都乘 2（边数相同的那部分逐条翻倍，总权就是 2×原权）。大小关系不变：若 G 中 p ≤ 任何 q，则 2p ≤ 2q，所以 p 在 G' 中仍最短。这是「正数缩放保持最优解」，别和「子路径最优」混起来。</p>
 </div>
 
 <div class="card">
 <h2>E · 每题起手式（考场上照着做）</h2>
 <ol>
 <li><b>P1</b>：先判断题目在说「总权重」还是「点对距离」——这是唯一区分点。</li>
-<li><b>P2/P3</b>：先看有没有说 heap；没说的 Dijkstra 写 O(E lg V)，旁边注「数组版 O(V²)」。</li>
+<li><b>P2/P3</b>：Prim 有 min-heap 就写 O((V+E) lg V)；Dijkstra 写 O(E + V lg V) 或 O((V+E) lg V)，两种官方都收。</li>
 <li><b>P4</b>：先写方法签名和循环骨架，再补判断；最后一行写运行时间。</li>
-<li><b>P5</b>：先 DFS 记 d/f，再按 f 从大到小抄一遍；别直接按字母序写。</li>
+<li><b>P5</b>：先 DFS 记 d/f，再按 f 从大到小抄一遍；别直接按字母序写。（2025 卷答案：m,n,q,o,r,u,t,x,y,v,w,p,z,s）</li>
 <li><b>P6/P9</b>：画表（轮 / 挑出 / d 各列 / S），每轮只做「挑最小→入 S→松弛」三件事。</li>
 <li><b>P7</b>：先读 D 得距离，再用 π 递归还原路径；写完倒着验一遍。</li>
-<li><b>P8</b>：Kruskal 按权升序加边、成环跳过；「多棵 MST」答 agree，并说「等权边导致选择不唯一，但总权重相同」。</li>
+<li><b>P8</b>：Kruskal 按权升序加边、成环跳过；「多棵 MST」答 agree，再给做法：找出与 MST 中某条边等权的非树边，删掉那条树边重跑 MST，反复做下去。</li>
 <li><b>P10</b>：先写 key 初始（源 0，其余 ∞），每轮更新 key 和 π，最后抄 π。</li>
 <li><b>P11</b>：概念题优先排除「把 MST 和最短路混在一起」的选项。</li>
 </ol>
 </div>
 
-<div class="card" style="color:#5a6a85;font-size:12.5px">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>按 2025 Fall 期末原卷结构整理的答题方法，不含原卷题目与官方答案。</div>
+<div class="card" style="color:#5a6a85;font-size:12.5px">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>按 2025 Fall 期末卷结构整理的答题方法与要点，不含原卷题目文本、图片或讲义。</div>
 </div></body></html>
