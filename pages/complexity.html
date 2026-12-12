@@ -59,6 +59,7 @@ summary{cursor:pointer;color:#2f5fd0;font-size:13.5px;font-weight:600}
 <tr><td>矩阵重复平方（全对）</td><td class="c">O(V³ log V)</td><td>log V 次矩阵乘</td></tr>
 </table>
 <div class="warn">易混：Kruskal 写 O(E log E) 和 O(E log V) 都对（E ≤ V²，log E ≤ 2 log V）；但「O(V²)」只属于数组版 Prim/Dijkstra。</div>
+<div class="warn">按 2025 期末官方解答口径写更保险：Prim（min-heap）填 <b>O((V+E) lg V)</b>；Dijkstra 填 <b>O(E + V lg V)</b> 或 <b>O((V+E) lg V)</b>；Kruskal 填 <b>O(E lg E)</b> 或 <b>O(E lg V)</b>；Johnson 填 <b>O(VE + V² lg V)</b>。本页的 O(E log V) 是同算法在 E ≥ V 时的常见写法，判卷按上面几种形式给分。</div>
 </div>
 
 <div class="card">
