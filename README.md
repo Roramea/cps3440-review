@@ -10,6 +10,7 @@
 - `mcq-en.html` / `mcq.html` 选择题海（英/中）
 - `mst.html` Kruskal + Prim 专练
 - `final-exam.html` / `final-drill.html` 期末模拟卷与期末刷题机（11 题 100 分，自动判分）
+- `floyd-drill.html` Floyd 路径专练（读 D/π 写路径，自动判分）
 - `pages/final2025.html` 2025 Fall 期末卷答法（Java 代码题、Floyd 路径还原、Dijkstra 的 S 集）
 - `pages/` 概念词典、复杂度专项、清单、错题讲解、Johnson 动画等
 

@@ -47,6 +47,10 @@ pre.mat{background:#0c141d;border:1px solid #26364a;border-radius:8px;padding:9p
 textarea.code{width:100%;background:#0c141d;border:1px solid #2c3f56;border-radius:8px;color:#eaf3ff;font:13px Consolas,monospace;padding:9px 11px;margin-top:6px}
 svg.graph{width:100%;max-width:520px;height:auto;display:block;margin:6px auto}
 .hint{color:var(--dim);font-size:12.5px;margin-left:6px}
+.zh{display:none}
+html.lang-zh .en{display:none}
+html.lang-zh .zh{display:inline}
+button.on{background:#1e4b3a;border-color:#2f8a63;color:#d9ffec}
 .reviewhead{background:#16273a;border:1px solid #2b4664;border-radius:12px;padding:12px 16px;margin:18px 0;font-size:15px}
 .dim{color:var(--dim);font-size:12.5px}
 .qcard.rv h3 .pts{margin-left:auto}

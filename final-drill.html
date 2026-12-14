@@ -6,11 +6,12 @@
 </head><body>
 <header class="top">
   <h1>CPS3440 期末刷题机</h1>
-  <div class="sub">每套都是 11 题 100 分、结构与 2025 Fall 期末卷一致：判断 / 复杂度 / Java 代码 / DFS 拓扑 / Dijkstra×2 / Floyd / Kruskal / Prim / 选择。图与数值每套随机，交卷自动判分。· <a href="index.html">回复习台</a> · <a href="final-exam.html">固定模拟卷</a></div>
+  <div class="sub">每套都是 11 题 100 分、结构与 2025 Fall 期末卷一致：判断 / 复杂度 / Java 代码 / DFS 拓扑 / Dijkstra×2 / Floyd / Kruskal / Prim / 选择。图与数值每套随机，交卷自动判分。· <a href="index.html">回复习台</a> · <a href="final-exam.html">固定模拟卷</a> · <a href="floyd-drill.html">Floyd 路径专练</a></div>
 </header>
 <div class="bar">
   <span>第 <b id="setno">1</b> 套 · 已答 <b id="cnt">0</b></span>
   <span class="sp"></span>
+  <button class="ghost" id="btnZh">中文翻译</button>
   <button class="ghost" id="btnPrint">打印</button>
   <button class="ghost" id="btnNew">换一套</button>
   <button class="primary" id="btnSubmit">交卷判分</button>
@@ -32,6 +33,17 @@
   var paper = null, submitted = false, setno = 1;
 
   function el(id){ return document.getElementById(id); }
+  var ZHKEY = 'cps-paper-zh';
+  function applyZh(on){
+    document.documentElement.classList.toggle('lang-zh', !!on);
+    var b = el('btnZh');
+    if (b) { b.classList.toggle('on', !!on); b.textContent = on ? 'EN 原文' : '中文翻译'; }
+  }
+  el('btnZh').addEventListener('click', function(){
+    var on = !document.documentElement.classList.contains('lang-zh');
+    applyZh(on);
+    try { localStorage.setItem(ZHKEY, on ? '1' : '0'); } catch (e) {}
+  });
   function gather(){
     var vals = {};
     document.querySelectorAll('#paper input').forEach(function(inp){
@@ -102,6 +114,7 @@
   el('btnPrint').addEventListener('click', function(){ window.print(); });
   build((Math.random() * 1e9) >>> 0);
   renderHist();
+  try { applyZh(localStorage.getItem(ZHKEY) === '1'); } catch (e) { applyZh(false); }
 })();
 </script>
 </body></html>

@@ -9,6 +9,10 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  /* bilingual: english visible by default, chinese when <html class="zh"> */
+  function T(en, zh) {
+    return '<span class="en">' + esc(en) + '</span><span class="zh">' + esc(zh || en) + '</span>';
+  }
   function num(s) {
     s = String(s == null ? '' : s).trim();
     if (!s) return NaN;
@@ -140,15 +144,15 @@
 
     /* P1 */
     var tfs = pickDistinct(r, C.TF_BANK, 2);
-    p.p1 = { pts: 4, items: tfs.map(function (x) { return { q: x.q, a: x.a, why: x.why }; }) };
+    p.p1 = { pts: 4, items: tfs.map(function (x) { return { q: x.q, zh: x.zh, a: x.a, why: x.why }; }) };
 
     /* P2: MST + all pairs */
     var p2pool = C.CMP_BANK.filter(function (x) { return ['prim-heap', 'prim-array', 'kruskal', 'floyd', 'johnson'].indexOf(x.k) >= 0; });
-    p.p2 = { pts: 4, items: pickDistinct(r, p2pool, 4).map(function (x) { return { q: x.q, a: x.a, alts: x.alts, why: x.why }; }) };
+    p.p2 = { pts: 4, items: pickDistinct(r, p2pool, 4).map(function (x) { return { q: x.q, zq: x.zq, a: x.a, alts: x.alts, why: x.why }; }) };
 
     /* P3: single source */
     var p3pool = C.CMP_BANK.filter(function (x) { return ['dij-heap', 'dij-array', 'bf', 'dag'].indexOf(x.k) >= 0; });
-    p.p3 = { pts: 4, items: pickDistinct(r, p3pool, 4).map(function (x) { return { q: x.q, a: x.a, alts: x.alts, why: x.why }; }) };
+    p.p3 = { pts: 4, items: pickDistinct(r, p3pool, 4).map(function (x) { return { q: x.q, zq: x.zq, a: x.a, alts: x.alts, why: x.why }; }) };
 
     /* P4: code */
     var n4 = 5, M = [], i, j;
@@ -189,7 +193,7 @@
     p.p10 = { pts: 10, n: n10, labels: '1234567'.split(''), edges: E10, start: 6, pi: PR.par, total: PR.total, order: PR.order };
 
     /* P11: MCQ */
-    p.p11 = { pts: 18, items: pickDistinct(r, C.MCQ_BANK, 9).map(function (x) { return { q: x.q, o: x.o, a: x.a, why: x.why }; }) };
+    p.p11 = { pts: 18, items: pickDistinct(r, C.MCQ_BANK, 9).map(function (x) { return { q: x.q, zq: x.zq, o: x.o, zo: x.zo, a: x.a, why: x.why }; }) };
 
     return p;
   }
@@ -200,30 +204,31 @@
   function renderPaper(p) {
     var h = '', i;
     /* P1 */
-    h += '<section class="qcard" id="qp1"><h2><span class="no">Problem 1</span> True / False <span class="pts">4 pts</span></h2>';
+    h += '<section class="qcard" id="qp1"><h2><span class="no">Problem 1</span> ' + T('True / False', '判断题') + ' <span class="pts">4 pts</span></h2>';
     p.p1.items.forEach(function (it, k) {
-      h += '<div class="stmt"><p class="qq">(' + (k + 1) + ') ' + esc(it.q) + '</p><div class="opts">'
-        + radio('tf' + k, 'T', 'True') + radio('tf' + k, 'F', 'False') + '</div></div>';
+      h += '<div class="stmt"><p class="qq">(' + (k + 1) + ') ' + T(it.q, it.zh) + '</p><div class="opts">'
+        + radio('tf' + k, 'T', T('True', '正确')) + radio('tf' + k, 'F', T('False', '错误')) + '</div></div>';
     });
     h += '</section>';
 
     /* P2 */
-    h += '<section class="qcard" id="qp2"><h2><span class="no">Problem 2</span> Fill in the running times (MST &amp; all-pairs) <span class="pts">4 pts</span></h2><ol class="fill">';
+    h += '<section class="qcard" id="qp2"><h2><span class="no">Problem 2</span> ' + T('Fill in the running times (MST & all-pairs)', '填运行时间（MST 与全源最短路）') + ' <span class="pts">4 pts</span></h2><ol class="fill">';
     p.p2.items.forEach(function (it, k) {
-      h += '<li>' + esc(it.q) + ' &nbsp;' + in_('c2_' + k, 20, 'O(...)') + '</li>';
+      h += '<li>' + T(it.q, it.zq) + ' &nbsp;' + in_('c2_' + k, 20, 'O(...)') + '</li>';
     });
     h += '</ol></section>';
 
     /* P3 */
-    h += '<section class="qcard" id="qp3"><h2><span class="no">Problem 3</span> Fill in the running times (single source) <span class="pts">4 pts</span></h2><ol class="fill">';
+    h += '<section class="qcard" id="qp3"><h2><span class="no">Problem 3</span> ' + T('Fill in the running times (single source)', '填运行时间（单源最短路）') + ' <span class="pts">4 pts</span></h2><ol class="fill">';
     p.p3.items.forEach(function (it, k) {
-      h += '<li>' + esc(it.q) + ' &nbsp;' + in_('c3_' + k, 20, 'O(...)') + '</li>';
+      h += '<li>' + T(it.q, it.zq) + ' &nbsp;' + in_('c3_' + k, 20, 'O(...)') + '</li>';
     });
     h += '</ol></section>';
 
     /* P4 */
-    h += '<section class="qcard" id="qp4"><h2><span class="no">Problem 4</span> Java coding <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">(a) Given the adjacency matrix M below (M[i][j] &gt; 0 means an edge V<sub>i</sub> \u2192 V<sub>j</sub>), the in-degree of every vertex is:</p>';
+    h += '<section class="qcard" id="qp4"><h2><span class="no">Problem 4</span> ' + T('Java coding', 'Java 编程') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('(a) Given the adjacency matrix M below (M[i][j] > 0 means an edge Vi -> Vj), the in-degree of every vertex is:',
+      '(a) 给定下面的邻接矩阵 M（M[i][j] > 0 表示有一条 Vi -> Vj 的边），求每个顶点的入度：') + '</p>';
     var mh = '<table class="mx"><tr><th></th>';
     for (i = 0; i < p.p4.n; i++) mh += '<th>V' + (i + 1) + '</th>';
     mh += '</tr>';
@@ -233,72 +238,82 @@
       mh += '</tr>';
     });
     h += mh + '</table>';
-    h += '<p>in-degree of each vertex (V1...V' + p.p4.n + '): ';
+    h += '<p>' + T('in-degree of each vertex (V1...V' + p.p4.n + '):', '每个顶点的入度（V1…V' + p.p4.n + '）：') + ' ';
     for (i = 0; i < p.p4.n; i++) h += cell('ig' + i) + ' ';
-    h += '<span class="hint">running time?</span> ' + in_('igT', 12, 'O(...)') + '</p>';
-    h += '<p class="qq">(b) A[1]=A[2]=1, B[1]=B[2]=2; for n&gt;2: A[n]=B[n-1]+A[n-2], B[n]=A[n-1]+B[n-2]. Write the DP code and give A[1..8].</p>';
+    h += '<span class="hint">' + T('running time?', '运行时间？') + '</span> ' + in_('igT', 12, 'O(...)') + '</p>';
+    h += '<p class="qq">' + T('(b) A[1]=A[2]=1, B[1]=B[2]=2; for n>2: A[n]=B[n-1]+A[n-2], B[n]=A[n-1]+B[n-2]. Write the DP code and give A[1..8].',
+      '(b) A[1]=A[2]=1，B[1]=B[2]=2；当 n>2 时 A[n]=B[n-1]+A[n-2]，B[n]=A[n-1]+B[n-2]。写出 DP 代码并给出 A[1..8]。') + '</p>';
     h += '<p>A[1..8] = ' + in_('dpseq', 34, '1,1,3,...') + '</p>';
     h += '<textarea class="code" name="dpcode" rows="8" spellcheck="false" placeholder="public static int[] DP(int n){ ... }"></textarea>';
     h += '</section>';
 
     /* P5 */
-    h += '<section class="qcard" id="qp5"><h2><span class="no">Problem 5</span> DFS times and topological order <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">Run DFS on the DAG below starting from <b>' + p.p5.labels[0] + '</b>; each adjacency list is in alphabetical order. Fill d/f, then give the topological order.</p>';
+    h += '<section class="qcard" id="qp5"><h2><span class="no">Problem 5</span> ' + T('DFS times and topological order', 'DFS 时间戳与拓扑序') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('Run DFS on the DAG below starting from ', '对下面的 DAG 做 DFS，起点是 ') + '<b>' + esc(p.p5.labels[0]) + '</b>'
+      + T('; each adjacency list is in alphabetical order. Fill d/f, then give the topological order.', '；每个邻接表按字母序排列。填 d/f，再写出拓扑序。') + '</p>';
     h += svg(p.p5.labels, p.p5.edges, { directed: true, src: 0, h: 300 });
-    h += '<table class="bk"><tr><th>vertex</th>';
+    h += '<table class="bk"><tr><th>' + T('vertex', '顶点') + '</th>';
     p.p5.labels.forEach(function (l) { h += '<th>' + esc(l) + '</th>'; });
     h += '</tr><tr><th>d</th>';
     p.p5.labels.forEach(function (_, k) { h += '<td>' + cell('d' + k) + '</td>'; });
     h += '</tr><tr><th>f</th>';
     p.p5.labels.forEach(function (_, k) { h += '<td>' + cell('f' + k) + '</td>'; });
     h += '</tr></table>';
-    h += '<p>Topological order: ' + in_('topo', 36, 'a,b,c,...') + '</p></section>';
+    h += '<p>' + T('Topological order:', '拓扑序：') + ' ' + in_('topo', 36, 'a,b,c,...') + '</p></section>';
 
     /* P6 */
-    h += '<section class="qcard" id="qp6"><h2><span class="no">Problem 6</span> Dijkstra from <b>' + esc(p.p6.labels[p.p6.src]) + '</b> <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">Run Dijkstra on the directed graph below. Give the final d and \u03c0 values and the vertices in set S (in the order they are added).</p>';
+    h += '<section class="qcard" id="qp6"><h2><span class="no">Problem 6</span> ' + T('Dijkstra from ', 'Dijkstra（源点 ') + '<b>' + esc(p.p6.labels[p.p6.src]) + '</b>' + T('', '）') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('Run Dijkstra on the directed graph below. Give the final d and \u03c0 values and the vertices in set S (in the order they are added).',
+      '对下面的有向图运行 Dijkstra，给出最终的 d 和 \u03c0，以及集合 S 中各顶点被加入的顺序。') + '</p>';
     h += svg(p.p6.labels, p.p6.edges, { directed: true, src: p.p6.src, h: 320 });
     h += dpiTable('p6', p.p6.labels);
-    h += '<p>Set S: ' + in_('S6', 30, p.p6.labels[p.p6.src] + ',...') + '</p></section>';
+    h += '<p>' + T('Set S:', '集合 S：') + ' ' + in_('S6', 30, p.p6.labels[p.p6.src] + ',...') + '</p></section>';
 
     /* P7 */
-    h += '<section class="qcard" id="qp7"><h2><span class="no">Problem 7</span> Read paths out of D and \u03c0 <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">D and \u03c0 below come from EXTEND-FLOYD-WARSHALL on a directed graph with vertices 1..7. Give each shortest path and its distance.</p>';
+    h += '<section class="qcard" id="qp7"><h2><span class="no">Problem 7</span> ' + T('Read paths out of D and \u03c0', '从 D 和 \u03c0 里读路径') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('D and \u03c0 below come from EXTEND-FLOYD-WARSHALL on a directed graph with vertices 1..7. Give each shortest path and its distance.',
+      '下面的 D 和 \u03c0 是对一个 7 个顶点（1..7）的有向图跑 EXTEND-FLOYD-WARSHALL 得到的。写出每对顶点的最短路径与距离。') + '</p>';
     h += '<div class="mxwrap">' + dmatTable(p.p7.D, p.p7.labels) + pmatTable(p.p7.PI, p.p7.labels) + '</div><ol class="fill">';
     p.p7.qs.forEach(function (q, k) {
-      h += '<li>from ' + esc(p.p7.labels[q.from]) + ' to ' + esc(p.p7.labels[q.to]) + ': path ' + in_('fp' + k, 18, '1-2-3') + ' distance ' + in_('fd' + k, 4) + '</li>';
+      h += '<li>' + T('from ', '从 ') + esc(p.p7.labels[q.from]) + T(' to ', ' 到 ') + esc(p.p7.labels[q.to])
+        + T(': path ', '：路径 ') + in_('fp' + k, 18, '1-2-3') + T(' distance ', ' 距离 ') + in_('fd' + k, 4) + '</li>';
     });
     h += '</ol></section>';
 
     /* P8 */
-    h += '<section class="qcard" id="qp8"><h2><span class="no">Problem 8</span> Kruskal <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">Run Kruskal on the undirected graph below. Give the total weight of the MST and the edges in the order they are added (write each edge as a-b).</p>';
+    h += '<section class="qcard" id="qp8"><h2><span class="no">Problem 8</span> ' + T('Kruskal', 'Kruskal 求最小生成树') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('Run Kruskal on the undirected graph below. Give the total weight of the MST and the edges in the order they are added (write each edge as a-b).',
+      '对下面的无向图运行 Kruskal。给出 MST 的总权重，以及各条边被加入的顺序（每条边写成 a-b）。') + '</p>';
     h += svg(p.p8.labels, p.p8.edges, { directed: false, h: 320 });
-    h += '<p>Total weight: ' + in_('kwt', 5) + ' &nbsp; Edge order: ' + in_('korder', 40, '1-2, 3-4, ...') + '</p></section>';
+    h += '<p>' + T('Total weight:', '总权重：') + ' ' + in_('kwt', 5) + ' &nbsp; ' + T('Edge order:', '加边顺序：') + ' ' + in_('korder', 40, '1-2, 3-4, ...') + '</p></section>';
 
     /* P9 */
-    h += '<section class="qcard" id="qp9"><h2><span class="no">Problem 9</span> Dijkstra from <b>' + esc(p.p9.labels[p.p9.src]) + '</b> <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">Same task on a different graph and source: final d, \u03c0 and the order of vertices added to S.</p>';
+    h += '<section class="qcard" id="qp9"><h2><span class="no">Problem 9</span> ' + T('Dijkstra from ', 'Dijkstra（源点 ') + '<b>' + esc(p.p9.labels[p.p9.src]) + '</b>' + T('', '）') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('Same task on a different graph and source: final d, \u03c0 and the order of vertices added to S.',
+      '换一张图、换一个源点，做同样的任务：最终的 d、\u03c0 以及 S 的加入顺序。') + '</p>';
     h += svg(p.p9.labels, p.p9.edges, { directed: true, src: p.p9.src, h: 320 });
     h += dpiTable('p9', p.p9.labels);
-    h += '<p>Set S: ' + in_('S9', 30, p.p9.labels[p.p9.src] + ',...') + '</p></section>';
+    h += '<p>' + T('Set S:', '集合 S：') + ' ' + in_('S9', 30, p.p9.labels[p.p9.src] + ',...') + '</p></section>';
 
     /* P10 */
-    h += '<section class="qcard" id="qp10"><h2><span class="no">Problem 10</span> Prim from vertex ' + esc(p.p10.labels[p.p10.start]) + ' <span class="pts">10 pts</span></h2>';
-    h += '<p class="qq">Run Prim from the marked vertex. Give \u03c0 for every vertex, the total weight, and the order in which vertices join the tree.</p>';
+    h += '<section class="qcard" id="qp10"><h2><span class="no">Problem 10</span> ' + T('Prim from vertex ', 'Prim（起点 ') + esc(p.p10.labels[p.p10.start]) + T('', '）') + ' <span class="pts">10 pts</span></h2>';
+    h += '<p class="qq">' + T('Run Prim from the marked vertex. Give \u03c0 for every vertex, the total weight, and the order in which vertices join the tree.',
+      '从标记的顶点开始运行 Prim。给出每个顶点的 \u03c0、总权重，以及顶点加入树的顺序。') + '</p>';
     h += svg(p.p10.labels, p.p10.edges, { directed: false, src: p.p10.start, h: 320 });
-    h += '<table class="bk"><tr><th>vertex</th>';
+    h += '<table class="bk"><tr><th>' + T('vertex', '顶点') + '</th>';
     p.p10.labels.forEach(function (l) { h += '<th>' + esc(l) + '</th>'; });
     h += '</tr><tr><th>\u03c0</th>';
     p.p10.labels.forEach(function (_, k) { h += '<td>' + cell('pp' + k) + '</td>'; });
     h += '</tr></table>';
-    h += '<p>Total weight: ' + in_('pwt', 5) + ' &nbsp; Join order: ' + in_('porder', 28, '7, ...') + '</p></section>';
+    h += '<p>' + T('Total weight:', '总权重：') + ' ' + in_('pwt', 5) + ' &nbsp; ' + T('Join order:', '加入顺序：') + ' ' + in_('porder', 28, '7, ...') + '</p></section>';
 
     /* P11 */
-    h += '<section class="qcard" id="qp11"><h2><span class="no">Problem 11</span> Multiple choice <span class="pts">18 pts</span></h2><ol class="mcq">';
+    h += '<section class="qcard" id="qp11"><h2><span class="no">Problem 11</span> ' + T('Multiple choice', '选择题（9 题 × 2 分）') + ' <span class="pts">18 pts</span></h2><ol class="mcq">';
     p.p11.items.forEach(function (it, k) {
-      h += '<li><p class="qq">' + esc(it.q) + '</p><div class="opts col">';
-      it.o.forEach(function (o, oi) { h += radio('mcq' + k, String(oi), 'ABCD'.charAt(oi) + '. ' + esc(o)); });
+      h += '<li><p class="qq">' + T(it.q, it.zq) + '</p><div class="opts col">';
+      it.o.forEach(function (o, oi) {
+        h += radio('mcq' + k, String(oi), 'ABCD'.charAt(oi) + '. ' + T(o, it.zo && it.zo[oi]));
+      });
       h += '</div></li>';
     });
     h += '</ol></section>';
@@ -309,7 +324,7 @@
     return '<label class="rd"><input type="radio" name="' + name + '" value="' + val + '"> ' + label + '</label>';
   }
   function dpiTable(prefix, labels) {
-    var h = '<table class="bk"><tr><th>vertex</th>';
+    var h = '<table class="bk"><tr><th>' + T('vertex', '顶点') + '</th>';
     labels.forEach(function (l) { h += '<th>' + esc(l) + '</th>'; });
     h += '</tr><tr><th>d</th>';
     labels.forEach(function (_, k) { h += '<td>' + cell(prefix + 'd' + k) + '</td>'; });

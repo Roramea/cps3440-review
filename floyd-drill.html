@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 Floyd 路径专练 · 读 π 还原最短路</title>
+<link rel="stylesheet" href="final-style.css">
+</head><body>
+<header class="top">
+  <h1>Floyd 路径专练</h1>
+  <div class="sub"><span class="en">Read shortest paths out of the final D matrix and the PI matrix, exactly like Problem 7 of the final exam.</span><span class="zh">给 D 矩阵和 π 矩阵，写出指定点对的最短路径与距离，和期末第 7 题一模一样的做法。</span>
+  · <a href="index.html">回复习台</a> · <a href="final-drill.html">期末刷题机</a> · <a href="final-exam.html">期末模拟卷</a></div>
+</header>
+<div class="bar">
+  <span>第 <b id="setno">1</b> 套 · 每题 <b>10</b> 分</span>
+  <span class="sp"></span>
+  <button class="ghost" id="btnZh">中文翻译</button>
+  <button class="ghost" id="btnNew">换一套</button>
+  <button class="primary" id="btnSubmit">交卷判分</button>
+</div>
+<div class="wrap">
+  <section class="qcard" id="qcard">
+    <h2>Problem · <span class="en">Shortest paths from D and PI</span><span class="zh">从 D 和 π 还原最短路</span> <span class="pts">10 pairs × 10 pts</span></h2>
+    <p class="qq"><span class="en">The matrices below come from EXTEND-FLOYD-WARSHALL on a directed graph with vertices 1..7. For each pair, write the vertex sequence and the distance.</span><span class="zh">下面的矩阵是对一个 7 个顶点（1..7）的有向图跑 EXTEND-FLOYD-WARSHALL 得到的。对每一对顶点，写出路径上的顶点序列和距离。</span></p>
+    <div class="mxwrap" id="mats"></div>
+    <ol class="fill" id="qs"></ol>
+  </section>
+  <div id="review"></div>
+  <section class="qcard" id="histbox" style="display:none">
+    <h3><span class="en">History</span><span class="zh">历史成绩</span></h3>
+    <ul class="hist" id="hist"></ul>
+  </section>
+  <div class="foot">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>
+  <span class="en">Random data, auto-graded in your browser; nothing is uploaded.</span><span class="zh">数据随机生成，判分在本机浏览器完成，成绩不入库。</span></div>
+</div>
+<script src="final-core.js"></script>
+<script>
+(function(){
+  var C = window.FinalCore, LAB = ['1','2','3','4','5','6','7'];
+  var paper = null, submitted = false, setno = 1, ZHKEY = 'cps-floyd-zh';
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function applyZh(on){
+    document.documentElement.classList.toggle('lang-zh', !!on);
+    var b = el('btnZh'); b.classList.toggle('on', !!on); b.textContent = on ? 'EN 原文' : '中文翻译';
+  }
+  function toks(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim().split(' ').filter(Boolean); }
+  function num(s){ var t = String(s||'').trim(); if(!t) return NaN; var v = parseFloat(t); return isNaN(v)?NaN:v; }
+
+  function dmat(D){
+    var s = '<table class="mx"><tr><th>D</th>';
+    LAB.forEach(function(l){ s += '<th>' + l + '</th>'; });
+    s += '</tr>';
+    D.forEach(function(row, i){
+      s += '<tr><th>' + LAB[i] + '</th>';
+      row.forEach(function(v){ s += '<td>' + (v === Infinity ? '\u221e' : v) + '</td>'; });
+      s += '</tr>';
+    });
+    return s + '</table>';
+  }
+  function pmat(PI){
+    var s = '<table class="mx"><tr><th>\u03c0</th>';
+    LAB.forEach(function(l){ s += '<th>' + l + '</th>'; });
+    s += '</tr>';
+    PI.forEach(function(row, i){
+      s += '<tr><th>' + LAB[i] + '</th>';
+      row.forEach(function(v){ s += '<td>' + (v < 0 ? 'NIL' : LAB[v]) + '</td>'; });
+      s += '</tr>';
+    });
+    return s + '</table>';
+  }
+
+  function build(seed){
+    var r = C.mulberry32(seed >>> 0);
+    var E = C.buildDigraph(r, 7, 0.5, 6);
+    var F = C.floyd(C.matrixOf(E, 7));
+    var cand = [], i, j, path;
+    for (i = 0; i < 7; i++) for (j = 0; j < 7; j++) {
+      if (i === j || F.D[i][j] === Infinity) continue;
+      path = C.floydPath(F.PI, i, j);
+      if (path && path.length >= 3) cand.push({ from: i, to: j, path: path, dist: F.D[i][j] });
+    }
+    if (cand.length < 10) {
+      for (i = 0; i < 7; i++) for (j = 0; j < 7; j++) {
+        if (i === j || F.D[i][j] === Infinity) continue;
+        path = C.floydPath(F.PI, i, j);
+        if (path) cand.push({ from: i, to: j, path: path, dist: F.D[i][j] });
+      }
+    }
+    var pick = C.shuffle(r, cand).slice(0, 10);
+    paper = { seed: seed, D: F.D, PI: F.PI, qs: pick };
+    submitted = false;
+    el('mats').innerHTML = dmat(F.D) + pmat(F.PI);
+    el('qs').innerHTML = pick.map(function(q, k){
+      return '<li><span class="en">from ' + LAB[q.from] + ' to ' + LAB[q.to] + ': path </span><span class="zh">从 ' + LAB[q.from] + ' 到 ' + LAB[q.to] + '：路径 </span>'
+           + '<input class="bk" name="fp' + k + '" size="16" placeholder="1-2-3"> <span class="en">distance </span><span class="zh">距离 </span>'
+           + '<input class="bk" name="fd' + k + '" size="4"> </li>';
+    }).join('');
+    el('setno').textContent = String(setno);
+    el('review').innerHTML = '';
+    el('btnSubmit').disabled = false;
+  }
+
+  function gather(){
+    var v = {};
+    document.querySelectorAll('#qs input').forEach(function(x){ v[x.name] = x.value; });
+    return function(n){ return v[n] === undefined ? '' : v[n]; };
+  }
+
+  function grade(){
+    var get = gather(), rows = [], got = 0;
+    paper.qs.forEach(function(q, k){
+      var exp = q.path.map(function(x){ return LAB[x]; }).join('-');
+      var pu = toks(get('fp' + k)).join('-');
+      var pok = pu === exp;
+      var du = num(get('fd' + k));
+      var dok = du === q.dist;
+      if (pok) got += 5;
+      if (dok) got += 5;
+      rows.push({ label: LAB[q.from] + '\u2192' + LAB[q.to], path: get('fp' + k) || '(blank)', expPath: exp, pok: pok, dist: get('fd' + k) || '(blank)', expDist: String(q.dist), dok: dok });
+    });
+    var h = '<div class="reviewhead"><b>得分 ' + got + ' / 100</b> <span class="dim">（路径 5 分 + 距离 5 分，每对 10 分）</span></div>';
+    h += '<section class="qcard rv"><h3>逐题对照</h3><table class="rvtab"><tr><th>pair</th><th>your path</th><th>correct path</th><th></th><th>your distance</th><th>correct</th><th></th></tr>';
+    rows.forEach(function(r){
+      h += '<tr class="' + (r.pok ? 'okr' : 'badr') + '"><td>' + r.label + '</td><td class="ua">' + esc(r.path) + '</td><td class="ca">' + esc(r.expPath) + '</td><td>' + (r.pok ? '\u2713' : '\u2717') + '</td>'
+        + '<td class="ua">' + esc(r.dist) + '</td><td class="ca">' + esc(r.expDist) + '</td><td>' + (r.dok ? '\u2713' : '\u2717') + '</td></tr>';
+      if (!r.pok) h += '<tr class="whyr"><td colspan="7">从终点倒着查 π：π[' + r.label.split('\u2192')[0] + '][' + r.label.split('\u2192')[1] + '] 给的是终点的前一个点，一路查到起点为止。</td></tr>';
+    });
+    h += '</table></section>';
+    el('review').innerHTML = h;
+    document.querySelectorAll('#qs input').forEach(function(x){ x.disabled = true; });
+    el('btnSubmit').disabled = true;
+    submitted = true;
+    var list = hist();
+    list.unshift({ at: new Date().toLocaleString(), score: got, seed: paper.seed });
+    try { localStorage.setItem('cps-floyd-hist', JSON.stringify(list.slice(0, 30))); } catch(e) {}
+    renderHist();
+    el('review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function hist(){
+    try { return JSON.parse(localStorage.getItem('cps-floyd-hist') || '[]'); } catch(e) { return []; }
+  }
+  function renderHist(){
+    var list = hist();
+    if (!list.length) { el('histbox').style.display = 'none'; return; }
+    el('histbox').style.display = 'block';
+    el('hist').innerHTML = list.slice(0, 8).map(function(h){ return '<li>' + h.at + ' · <b>' + h.score + '</b> / 100</li>'; }).join('');
+  }
+
+  el('btnSubmit').addEventListener('click', grade);
+  el('btnNew').addEventListener('click', function(){
+    if (!submitted && gather()('fp0')) { if (!confirm('当前这套还没交卷，换一套会丢掉作答，确定？')) return; }
+    setno++;
+    build((Math.random() * 1e9) >>> 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  el('btnZh').addEventListener('click', function(){
+    var on = !document.documentElement.classList.contains('lang-zh');
+    applyZh(on);
+    try { localStorage.setItem(ZHKEY, on ? '1' : '0'); } catch(e) {}
+  });
+
+  build((Math.random() * 1e9) >>> 0);
+  renderHist();
+  try { applyZh(localStorage.getItem(ZHKEY) === '1'); } catch(e) { applyZh(false); }
+})();
+</script>
+</body></html>

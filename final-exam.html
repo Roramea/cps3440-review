@@ -6,12 +6,13 @@
 </head><body>
 <header class="top">
   <h1>CPS3440 期末模拟卷（2025 Fall 结构）</h1>
-  <div class="sub">11 题 100 分 · 2 小时 · 交卷自动判分并逐空对照 · 英文原题，讲解中文 · <a href="index.html">回复习台</a> · <a href="pages/final2025.html">答法拆解</a></div>
+  <div class="sub">11 题 100 分 · 2 小时 · 交卷自动判分并逐空对照 · <span id="sets">卷 A / <a href="?set=2">卷 B</a> / <a href="?set=3">卷 C</a></span> · <a href="index.html">回复习台</a> · <a href="pages/final2025.html">答法拆解</a> · <a href="floyd-drill.html">Floyd 路径专练</a></div>
 </header>
 <div class="bar">
   <span>剩余 <b id="clock">--:--</b></span>
   <span class="dim">已答 <b id="cnt">0</b></span>
   <span class="sp"></span>
+  <button class="ghost" id="btnZh">中文翻译</button>
   <button class="ghost" id="btnPrint">打印</button>
   <button class="ghost" id="btnReset">重做</button>
   <button class="primary" id="btnSubmit">交卷判分</button>
@@ -26,8 +27,16 @@
 <script src="final-paper.js"></script>
 <script>
 (function(){
-  var SEED = 20251212, LIMIT = 7200, left = LIMIT, timer = null, submitted = false;
+  var SET = Math.min(3, Math.max(1, parseInt((location.search.match(/set=(\d+)/) || [])[1] || '1', 10) || 1));
+  var SEED = 20251212 + (SET - 1) * 7777, LIMIT = 7200, timer = null, submitted = false;
   var paper, start;
+
+  var ZHKEY = 'cps-paper-zh';
+  function applyZh(on){
+    document.documentElement.classList.toggle('lang-zh', !!on);
+    var b = document.getElementById('btnZh');
+    if (b) { b.classList.toggle('on', !!on); b.textContent = on ? 'EN 原文' : '中文翻译'; }
+  }
 
   function el(id){ return document.getElementById(id); }
   function gather(){
@@ -92,10 +101,19 @@
     } catch (e) {}
   }
   el('btnSubmit').addEventListener('click', function(){ submit(false); });
+  el('btnZh').addEventListener('click', function(){
+    var on = !document.documentElement.classList.contains('lang-zh');
+    applyZh(on);
+    try { localStorage.setItem(ZHKEY, on ? '1' : '0'); } catch (e) {}
+  });
   el('btnReset').addEventListener('click', function(){ if (confirm('清空当前作答，重新开始 2 小时计时？')) boot(); });
   el('btnPrint').addEventListener('click', function(){ window.print(); });
   window.addEventListener('beforeunload', function(e){ if (!submitted && countAnswered() > 0) { e.preventDefault(); e.returnValue = ''; } });
   boot();
+  try { applyZh(/zh=1/.test(location.search) || localStorage.getItem(ZHKEY) === '1'); } catch (e) { applyZh(false); }
+  if (SET > 1) { el('sets').innerHTML = ['卷 A','卷 B','卷 C'].map(function(t,i){
+      return i + 1 === SET ? '<b>' + t + '</b>' : '<a href="?set=' + (i + 1) + '">' + t + '</a>';
+    }).join(' / '); }
 })();
 </script>
 </body></html>
