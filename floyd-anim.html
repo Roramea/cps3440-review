@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPS3440 Floyd 路径动画 · 一步步从 π 查回起点</title>
+<link rel="stylesheet" href="final-style.css">
+<style>
+.cellhl{background:#2b4a6e !important;color:#fff !important;box-shadow:inset 0 0 0 2px #5ec8ff}
+.cellcur{background:#1e4b3a !important;color:#d9ffec !important;box-shadow:inset 0 0 0 2px #3ddc97}
+.chain{font:15px Consolas,monospace;background:#0c141d;border:1px solid #26364a;border-radius:8px;padding:10px 12px;margin:8px 0;min-height:44px;color:#cfe0f2}
+.chain b{color:#5ec8ff}
+.pathout{font:16px Consolas,monospace;color:#8ef0bb;background:#10231c;border:1px solid #23503c;border-radius:8px;padding:10px 12px;margin:8px 0;min-height:42px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ctl select{background:#0c141d;border:1px solid #2c3f56;border-radius:7px;color:#eaf3ff;padding:5px 8px;font:14px Consolas,monospace}
+.log{font-size:13px;color:#9fb4ca;margin:6px 0}
+</style>
+</head><body>
+<header class="top">
+  <h1>Floyd 路径动画 · 从 D 和 π 里读最短路</h1>
+  <div class="sub">π[i][j] 是「从 i 到 j 的最短路上，j 的前一个点」。动画一步步查 π，从终点倒回起点，最后反过来写。 · <a href="index.html">回复习台</a> · <a href="floyd-drill.html">Floyd 路径专练</a> · <a href="final-exam.html">期末模拟卷</a></div>
+</header>
+<div class="wrap">
+  <section class="qcard">
+    <h2>选一对顶点 <span class="pts">先看动画，再自己做</span></h2>
+    <div class="ctl">
+      <span>从</span><select id="selFrom"></select>
+      <span>到</span><select id="selTo"></select>
+      <button class="ghost" id="btnNew">换一张图</button>
+    </div>
+    <div class="mxwrap">
+      <div id="dmat"></div>
+      <div id="pmat"></div>
+    </div>
+    <div class="chain" id="chain">点「下一步」开始：先查终点那一格的 π。</div>
+    <div class="pathout" id="out">最短路：（还没走完）</div>
+    <div class="ctl">
+      <button class="ghost" id="btnPrev">上一步</button>
+      <button class="primary" id="btnNext">下一步</button>
+      <button class="ghost" id="btnAuto">自动播放</button>
+      <span class="dim" id="stepinfo"></span>
+    </div>
+    <p class="log" id="tip">规则：固定起点 i 那一行，从终点 j 开始，把当前点记下来；然后查 π[i][当前点]，把查到的数当成新的当前点；一直到查到的数等于 i 为止。记下的顺序反过来，就是答案。距离直接抄 D[i][j]。</p>
+  </section>
+  <div class="foot">Course: CPS3440 Analysis of Algorithms, WKU · Instructor: Prof. Changjiang Zhang<br>
+  图和数值随机生成；动画每一步对应一次 π 表查询。</div>
+</div>
+<script src="final-core.js"></script>
+<script>
+(function(){
+  var C = window.FinalCore, LAB = ['1','2','3','4','5','6','7'];
+  var G = null, pair = null, steps = [], idx = 0, timer = null;
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s); }
+
+  function dmat(D){
+    var h = '<table class="mx" id="dtable"><tr><th>D</th>';
+    LAB.forEach(function(l){ h += '<th>' + l + '</th>'; });
+    h += '</tr>';
+    D.forEach(function(row, i){
+      h += '<tr><th>' + LAB[i] + '</th>';
+      row.forEach(function(v, j){ h += '<td id="d-' + i + '-' + j + '">' + (v === Infinity ? '\u221e' : v) + '</td>'; });
+      h += '</tr>';
+    });
+    return h + '</table>';
+  }
+  function pmat(PI){
+    var h = '<table class="mx" id="ptable"><tr><th>\u03c0</th>';
+    LAB.forEach(function(l){ h += '<th>' + l + '</th>'; });
+    h += '</tr>';
+    PI.forEach(function(row, i){
+      h += '<tr><th>' + LAB[i] + '</th>';
+      row.forEach(function(v, j){ h += '<td id="p-' + i + '-' + j + '">' + (v < 0 ? 'NIL' : LAB[v]) + '</td>'; });
+      h += '</tr>';
+    });
+    return h + '</table>';
+  }
+
+  function clearHl(){
+    var cells = document.querySelectorAll('.cellhl,.cellcur');
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove('cellhl', 'cellcur');
+  }
+
+  function buildSteps(from, to){
+    var list = [], cur = to, prev, path = [cur];
+    var F = G.F;
+    // step 0: start; each step reads pi[from][cur]
+    if (cur === from) return [{ cur: cur, val: cur, last: true }];
+    var guard = 0;
+    while (cur !== from && guard++ < 20) {
+      prev = F.PI[from][cur] < 0 ? -1 : F.PI[from][cur];
+      list.push({ cur: cur, prev: prev });
+      if (prev < 0) break;
+      cur = prev;
+      if (cur !== from) path.push(cur);
+    }
+    path.push(from);
+    return list.map(function(s, k){ s.path = path.slice(); s.k = k; return s; });
+  }
+
+  function render(){
+    if (!pair) return;
+    var F = G.F, from = pair.from, to = pair.to;
+    el('dmat').innerHTML = dmat(F.D);
+    el('pmat').innerHTML = pmat(F.PI);
+    clearHl();
+    steps = buildSteps(from, to);
+    idx = 0;
+    if (from === to || !steps.length) {
+      el('chain').innerHTML = '起点和终点相同，就是它自己：<b>' + LAB[from] + '</b>';
+      el('out').textContent = '最短路：' + LAB[from] + '（距离 0）';
+      el('stepinfo').textContent = '';
+      return;
+    }
+    el('chain').textContent = '起点 ' + LAB[from] + '，终点 ' + LAB[to] + '。点「下一步」开始。';
+    el('out').textContent = '最短路：（还没走完）';
+    el('stepinfo').textContent = '共 ' + steps.length + ' 步';
+    applyStep();
+  }
+
+  function applyStep(){
+    clearHl();
+    var F = G.F, from = pair.from, to = pair.to;
+    showHistory(idx);
+    var cell = document.getElementById('p-' + from + '-' + (steps[Math.min(idx, steps.length - 1)] || steps[steps.length - 1]).cur);
+    if (cell) cell.classList.add('cellhl');
+    document.getElementById('d-' + from + '-' + to).classList.add('cellcur');
+  }
+
+  function showHistory(k){
+    // show chain after k steps applied
+    var from = pair.from, to = pair.to, parts = [], cur = to;
+    var list = steps;
+    parts.push('<b>' + LAB[to] + '</b>');
+    var reached = false;
+    for (var s = 0; s < k && s < list.length; s++) {
+      var st = list[s];
+      var v = st.prev;
+      if (v < 0) { parts.push('NIL（没有路）'); reached = true; break; }
+      parts.push(LAB[v]);
+      if (v === from) { reached = true; break; }
+    }
+    el('chain').innerHTML = '倒着记：' + parts.join(' ← ') + '　<span class="dim">（每一步查的是固定第 ' + LAB[from] + ' 行）</span>';
+    if (k >= list.length || reached) {
+      var last = list[Math.min(k, list.length) - 1];
+      var ok = last && last.prev >= 0 && last.prev === from || (k > 0 && list[k - 1].prev === from);
+      // build full path
+      var path = [to], c = to, g = 0;
+      while (c !== from && g++ < 20) {
+        var pv = G.F.PI[from][c];
+        if (pv < 0) break;
+        path.push(pv); c = pv;
+      }
+      if (path[path.length - 1] === from) {
+        var fwd = path.slice().reverse().map(function(x){ return LAB[x]; }).join(' → ');
+        el('out').innerHTML = '最短路（反过来写）：<b>' + fwd + '</b>　距离 = D[' + LAB[from] + '][' + LAB[to] + '] = ' + (G.F.D[from][to] === Infinity ? '\u221e' : G.F.D[from][to]);
+      } else {
+        el('out').textContent = '这条路不通（π = NIL）';
+      }
+    }
+    el('stepinfo').textContent = '第 ' + k + ' / ' + steps.length + ' 步';
+  }
+
+  function next(){
+    if (idx >= steps.length) return;
+    idx++;
+    applyStep();
+    if (idx >= steps.length) { stopAuto(); }
+  }
+  function prev(){
+    if (idx > 0) { idx--; applyStep(); }
+  }
+  function stopAuto(){ if (timer) { clearInterval(timer); timer = null; } el('btnAuto').textContent = '自动播放'; }
+  function auto(){
+    if (timer) { stopAuto(); return; }
+    el('btnAuto').textContent = '暂停';
+    if (idx >= steps.length) idx = 0;
+    timer = setInterval(function(){
+      if (idx >= steps.length) { stopAuto(); return; }
+      idx++;
+      applyStep();
+      if (idx >= steps.length) stopAuto();
+    }, 900);
+  }
+
+  function newGraph(){
+    stopAuto();
+    var r = C.mulberry32((Math.random() * 1e9) >>> 0);
+    var E = C.buildDigraph(r, 7, 0.5, 6);
+    var F = C.floyd(C.matrixOf(E, 7));
+    G = { E: E, F: F };
+    var opts = LAB.map(function(l, i){ return '<option value="' + i + '">' + l + '</option>'; }).join('');
+    el('selFrom').innerHTML = opts;
+    el('selTo').innerHTML = opts;
+    // pick a pair whose path has >= 2 edges
+    var pick = null, tries = 0;
+    while (tries++ < 60) {
+      var a = Math.floor(Math.random() * 7), b = Math.floor(Math.random() * 7);
+      if (a === b) continue;
+      var p = C.floydPath(F.PI, a, b);
+      if (p && p.length >= 3) { pick = { from: a, to: b }; break; }
+    }
+    if (!pick) pick = { from: 0, to: 1 };
+    el('selFrom').value = String(pick.from);
+    el('selTo').value = String(pick.to);
+    pair = pick;
+    render();
+  }
+
+  el('btnNext').addEventListener('click', next);
+  el('btnPrev').addEventListener('click', prev);
+  el('btnAuto').addEventListener('click', auto);
+  el('btnNew').addEventListener('click', newGraph);
+  el('selFrom').addEventListener('change', function(){ stopAuto(); pair.from = parseInt(this.value, 10); render(); });
+  el('selTo').addEventListener('change', function(){ stopAuto(); pair.to = parseInt(this.value, 10); render(); });
+
+  newGraph();
+})();
+</script>
+</body></html>
